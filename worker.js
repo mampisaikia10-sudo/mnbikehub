@@ -342,20 +342,20 @@ a{color:inherit;text-decoration:none}
 .ny27-title{margin:0;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:1.05;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 22%,#f59e0b 45%,#fff8dc 55%,#fbbf24 78%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,.65)) drop-shadow(0 4px 24px rgba(245,158,11,.45));animation:ny27Shimmer 3.2s linear infinite}
 .ny27-sub{margin:0;font-size:clamp(15px,3.6vw,21px);font-weight:700;color:#fef3c7;letter-spacing:.4px;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 16px rgba(251,191,36,.28);line-height:1.4}
 .ny27-divider{width:92px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#fbbf24,#fef08a,#fbbf24,transparent);margin:2px 0;box-shadow:0 0 14px rgba(251,191,36,.65)}
-.ny27-btn{margin-top:8px;padding:14px 32px;border:0;border-radius:999px;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 48%,#f97316 100%);color:#1a1102;font-size:clamp(14px,3.4vw,16.5px);font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 0 0 4px rgba(251,191,36,.22),0 10px 30px rgba(245,158,11,.48);transition:transform .18s ease,box-shadow .18s ease;display:inline-flex;align-items:center;gap:8px}
-.ny27-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 6px rgba(251,191,36,.3),0 14px 36px rgba(245,158,11,.62)}
-.ny27-btn:active{transform:scale(.97)}
+.ny27-prog{margin-top:10px;width:min(240px,78%);height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.ny27-prog span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fef08a,#fbbf24);border-radius:999px;transform-origin:left;animation:ny27Prog 4.5s linear forwards}
 .ny27-anar-base{position:absolute;bottom:0;width:36px;height:20px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,rgba(255,244,190,.95),rgba(251,146,60,.55) 55%,transparent 80%);filter:blur(3px);pointer-events:none;z-index:1}
 .ny27-anar-left{left:14%;transform:translateX(-50%)}
 .ny27-anar-right{right:14%;transform:translateX(50%)}
 @keyframes ny27Shimmer{0%{background-position:0% center}100%{background-position:220% center}}
 @keyframes ny27Pop{0%{opacity:0;transform:scale(.82) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
-@media(max-width:560px){.ny27-content{padding:22px 14px;border-radius:22px}.ny27-btn{width:100%;max-width:280px;justify-content:center}.ny27-anar-left{left:12%}.ny27-anar-right{right:12%}}
+@keyframes ny27Prog{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@media(max-width:560px){.ny27-content{padding:22px 14px;border-radius:22px}.ny27-anar-left{left:12%}.ny27-anar-right{right:12%}}
 </style>
 </head>
 <body>
 
-<div class="ny27-overlay" id="ny27Overlay" role="dialog" aria-modal="true" aria-label="Happy New Year 2027 Celebration">
+<div class="ny27-overlay" id="ny27Overlay" role="dialog" aria-modal="true" aria-label="Happy New Year 2027 Celebration" onclick="closeNy2027()">
   <canvas id="ny27Canvas"></canvas>
   <div class="ny27-anar-base ny27-anar-left" aria-hidden="true"></div>
   <div class="ny27-anar-base ny27-anar-right" aria-hidden="true"></div>
@@ -364,7 +364,7 @@ a{color:inherit;text-decoration:none}
     <h1 class="ny27-title">HAPPY NEW YEAR 2027</h1>
     <div class="ny27-divider"></div>
     <p class="ny27-sub">MN BIKE HUB - Wishing You A Happy New Year</p>
-    <button class="ny27-btn" id="ny27EnterBtn" onclick="closeNy2027()">Continue to Website →</button>
+    <div class="ny27-prog" aria-hidden="true"><span></span></div>
   </div>
 </div>
 
@@ -1559,8 +1559,10 @@ startSearchPh();
 
 let ny27Raf = null;
 let ny27Running = false;
+let ny27Timer = null;
 function closeNy2027(){
   ny27Running = false;
+  if (ny27Timer) { clearTimeout(ny27Timer); ny27Timer = null; }
   if (ny27Raf) { cancelAnimationFrame(ny27Raf); ny27Raf = null; }
   const ov = document.getElementById("ny27Overlay");
   if (ov) ov.classList.add("ny27-hide");
@@ -1574,6 +1576,7 @@ function startNy2027(){
   if (!ctx) return;
   document.body.style.overflow = "hidden";
   ny27Running = true;
+  ny27Timer = setTimeout(closeNy2027, 4500);
 
   let W = 0, H = 0, dpr = 1;
   function resize(){
