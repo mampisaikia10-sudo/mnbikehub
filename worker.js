@@ -137,6 +137,12 @@ a{color:inherit;text-decoration:none}
 .search-wrap input{flex:1;border:0;outline:0;background:transparent;padding:10px 16px;font-size:14px;color:var(--text)}
 .search-wrap button{border:0;background:var(--accent);color:#fff;padding:10px 18px;font-weight:700;font-size:13.5px;cursor:pointer;transition:background .15s}
 .search-wrap button:hover{background:var(--accent-dark)}
+.search-inner{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+.search-inner input{width:100%;position:relative;z-index:2;background:transparent}
+.ph-rot{position:absolute;left:16px;right:8px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1;transition:opacity .32s ease,transform .32s ease}
+.ph-rot.out{opacity:0;transform:translateY(-115%)}
+.ph-rot.in{opacity:0;transform:translateY(25%);transition:none}
+.ph-rot.hide{opacity:0 !important}
 .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .hbtn{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 13px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}
 .hbtn:hover{border-color:var(--border-strong);background:var(--surface-alt)}
@@ -355,7 +361,10 @@ a{color:inherit;text-decoration:none}
     </div>
 
     <div class="search-wrap">
-      <input id="searchInput" type="text" placeholder="Search brand, model (e.g. Classic 350, Activa, Alto...)" oninput="applyFilters()">
+      <div class="search-inner">
+        <input id="searchInput" type="text" aria-label="Search bikes, scooty, cars" oninput="applyFilters();syncSearchPh()" onfocus="syncSearchPh()" onblur="syncSearchPh()">
+        <span class="ph-rot" id="phRot">Search Bikes... 🏍️</span>
+      </div>
       <button onclick="applyFilters()">Search</button>
     </div>
 
@@ -843,6 +852,7 @@ function setCategory(cat){
 
 function clearFilters(){
   document.getElementById("searchInput").value = "";
+  syncSearchPh();
   document.getElementById("filterBudget").value = "all";
   document.getElementById("filterBrand").value = "all";
   document.getElementById("filterYear").value = "all";
@@ -1480,6 +1490,41 @@ async function deleteExchange(id){
   });
   if (res.ok) { loadAdminExchanges(); showToast("Exchange request deleted."); }
 }
+
+const searchPhList = [
+  "Search Bikes... 🏍️",
+  "Search Scooty... 🛵",
+  "Search Cars... 🚗",
+  "Search Classic 350... 🏍️",
+  "Search Activa 6G... 🛵",
+  "Search Alto / Swift... 🚗"
+];
+let searchPhIdx = 0;
+function syncSearchPh(){
+  const inp = document.getElementById("searchInput");
+  const ph = document.getElementById("phRot");
+  if (!inp || !ph) return;
+  const hide = inp.value.length > 0 || document.activeElement === inp;
+  ph.classList.toggle("hide", hide);
+}
+function startSearchPh(){
+  const ph = document.getElementById("phRot");
+  if (!ph) return;
+  setInterval(function(){
+    const inp = document.getElementById("searchInput");
+    if (!inp || inp.value.length > 0 || document.activeElement === inp) return;
+    ph.classList.add("out");
+    setTimeout(function(){
+      searchPhIdx = (searchPhIdx + 1) % searchPhList.length;
+      ph.textContent = searchPhList[searchPhIdx];
+      ph.classList.remove("out");
+      ph.classList.add("in");
+      void ph.offsetWidth;
+      ph.classList.remove("in");
+    }, 320);
+  }, 2200);
+}
+startSearchPh();
 
 initData();
 </script>
