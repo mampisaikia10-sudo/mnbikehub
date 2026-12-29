@@ -719,9 +719,9 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
   </div>
   <div id="reviewsGrid" class="reviews-grid"></div>
   <div id="reviewsEmpty" class="empty-state" style="padding:28px 18px;display:none">
-    <h3>Share Your Experience!</h3>
-    <p>Bought a bike, scooter or car from MN BIKE HUB? Be the first to leave a review.</p>
-    <button class="hbtn primary" style="margin-top:12px" type="button" onclick="openReviewModal()">Write First Review</button>
+    <h3>Verified Buyer Reviews</h3>
+    <p>Only customers who have purchased a vehicle from MN BIKE HUB can submit a review.</p>
+    <button class="hbtn primary" style="margin-top:12px" type="button" onclick="openReviewModal()">✍️ Write a Review</button>
   </div>
 </section>
 
@@ -786,11 +786,20 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
 <div class="modal-backdrop" id="reviewModal" onclick="backdropClose(event,'reviewModal')">
   <div class="modal">
     <div class="modal-head">
-      <h2>⭐ Write a Customer Review</h2>
+      <h2>⭐ Verified Buyer Review</h2>
       <button class="modal-close" onclick="closeModal('reviewModal')">×</button>
     </div>
     <div class="modal-body">
+      <div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-bottom:12px">
+        🔒 <b>Verified Buyers Only:</b> Only customers who have purchased a vehicle from <b>MN BIKE HUB</b> can submit a review. Enter the one-time <b>Purchase Code</b> received after your purchase.
+        <div style="margin-top:6px"><a href="#" onclick="requestBuyerCodeWa();return false" style="color:#b45309;font-weight:800;text-decoration:underline">Already purchased? Request your Purchase Code on WhatsApp →</a></div>
+      </div>
+      <div id="revErr" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:9px 11px;font-size:12.5px;font-weight:700;margin-bottom:10px"></div>
       <div class="form-grid">
+        <div class="form-field full">
+          <label>Verified Purchase Code *</label>
+          <input id="revCode" placeholder="e.g. MN-4829" style="text-transform:uppercase;font-weight:800;letter-spacing:1px">
+        </div>
         <div class="form-field full">
           <label>Your Rating *</label>
           <div class="star-picker" id="revStarPicker">
@@ -806,7 +815,7 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
         <div class="form-field full"><label>Vehicle Bought (Optional)</label><input id="revVehicle" placeholder="e.g. Royal Enfield Classic 350"></div>
         <div class="form-field full"><label>Your Review *</label><textarea id="revText" rows="3" placeholder="Example: Bohut bhal bike paisu, service aru price bohut bhal!"></textarea></div>
       </div>
-      <button type="button" class="btn-submit" onclick="submitCustomerReview()">Submit Review</button>
+      <button type="button" class="btn-submit" onclick="submitCustomerReview()">Submit Verified Review</button>
     </div>
   </div>
 </div>
@@ -1023,7 +1032,8 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
         <!-- Tab 4: Customer Reviews -->
         <div id="tab-reviews" style="display:none">
           <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:16px">
-            <h3 style="font-size:15.5px;margin-bottom:10px">➕ Add Verified Customer Review</h3>
+            <h3 style="font-size:15.5px;margin-bottom:4px">➕ Add Verified Customer Review (Admin)</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Admin can publish a review anytime without a Purchase Code.</p>
             <div class="form-grid">
               <div class="form-field"><label>Customer Name *</label><input id="arName" placeholder="e.g. Rahul Das"></div>
               <div class="form-field"><label>Rating</label><select id="arRating"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select></div>
@@ -1033,7 +1043,20 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
             </div>
             <button type="button" class="btn-submit green" onclick="addAdminReview()">Publish Review</button>
           </div>
-          <div id="adminRevList" class="admin-list"></div>
+
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:14px">
+            <h3 style="font-size:15.5px;margin-bottom:4px">🔑 Verified Buyer Codes (For Customers)</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px">Customers can ONLY write a review after buying if you give them one of these one-time codes.</p>
+            <div class="form-grid">
+              <div class="form-field"><label>Buyer Name</label><input id="bcName" placeholder="e.g. Bikash Bora"></div>
+              <div class="form-field"><label>Buyer Phone (WhatsApp)</label><input id="bcPhone" placeholder="e.g. 9876543210"></div>
+              <div class="form-field full"><label>Vehicle Purchased</label><input id="bcVehicle" placeholder="e.g. Honda Activa 6G"></div>
+            </div>
+            <button type="button" class="btn-submit" onclick="generateBuyerCode()">+ Generate Purchase Code</button>
+            <div id="adminBuyerCodes" class="admin-list" style="margin-top:12px"></div>
+          </div>
+
+          <div id="adminRevList" class="admin-list" style="margin-top:14px"></div>
         </div>
       </div>
     </div>
@@ -2261,11 +2284,19 @@ function setRevStar(n){
 }
 function openReviewModal(){
   setRevStar(5);
+  const codeEl = document.getElementById("revCode");
+  const errEl = document.getElementById("revErr");
+  if (codeEl) codeEl.value = "";
+  if (errEl) { errEl.style.display = "none"; errEl.textContent = ""; }
   document.getElementById("revName").value = "";
   document.getElementById("revCity").value = "";
   document.getElementById("revVehicle").value = "";
   document.getElementById("revText").value = "";
   openModal("reviewModal");
+}
+function requestBuyerCodeWa(){
+  const msg = "Hi " + site.shopName + ", I purchased a vehicle from your showroom. Please share my Verified Purchase Code so I can write a review.";
+  window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
 }
 function starsText(n){
   const r = Math.min(5, Math.max(1, Math.round(Number(n) || 5)));
@@ -2288,7 +2319,7 @@ function renderPublicReviews(list){
   avgEl.style.display = "inline-flex";
   grid.innerHTML = list.map(r =>
     '<div class="review-card">' +
-      '<div class="review-stars">' + starsText(r.rating) + '</div>' +
+      '<div class="review-stars">' + starsText(r.rating) + ' <span style="color:#16a34a;font-size:11px;font-weight:800;margin-left:6px">✓ Verified Buyer</span></div>' +
       '<div class="review-text">"' + esc(r.text) + '"</div>' +
       '<div class="review-meta">' +
         '<div><b>' + esc(r.name) + '</b><span>' + esc([r.city, r.date].filter(Boolean).join(" • ")) + '</span></div>' +
@@ -2304,25 +2335,110 @@ async function loadPublicReviews(){
   } catch (e) {}
 }
 async function submitCustomerReview(){
+  const buyerCode = (document.getElementById("revCode").value || "").trim().toUpperCase();
   const name = document.getElementById("revName").value.trim();
   const city = document.getElementById("revCity").value.trim();
   const vehicle = document.getElementById("revVehicle").value.trim();
   const text = document.getElementById("revText").value.trim();
-  if (!name || !text) { alert("Please enter your name and review."); return; }
+  const errEl = document.getElementById("revErr");
+  function showErr(m){
+    if (errEl) { errEl.textContent = m; errEl.style.display = "block"; }
+    else alert(m);
+  }
+  if (errEl) errEl.style.display = "none";
+  if (!buyerCode) { showErr("Please enter your Verified Purchase Code. Only customers who bought a vehicle can submit a review."); return; }
+  if (!name || !text) { showErr("Please enter your name and review."); return; }
   try {
     const res = await fetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, city, vehicle, text, rating: revRating })
+      body: JSON.stringify({ buyerCode, name, city, vehicle, text, rating: revRating })
     });
-    if (!res.ok) throw new Error("Failed");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showErr(data.error || "Only verified buyers can submit a review.");
+      return;
+    }
     closeModal("reviewModal");
-    showToast("Thank you! Your review will appear after admin approval.");
+    showToast("Thank you! Your verified review will appear after admin approval.");
   } catch (e) {
-    alert("Could not submit review. Please try again.");
+    showErr("Could not submit review. Please try again.");
+  }
+}
+async function loadBuyerCodes(){
+  const box = document.getElementById("adminBuyerCodes");
+  if (!box) return;
+  try {
+    const res = await fetch("/api/buyer-codes", { headers: { "X-Admin-Password": adminPass } });
+    if (res.status === 401) { adminLogout(); return; }
+    const list = await res.json();
+    if (!Array.isArray(list) || !list.length) {
+      box.innerHTML = '<div style="color:var(--muted);padding:8px;font-size:12.5px">No Purchase Codes generated yet.</div>';
+      return;
+    }
+    box.innerHTML = list.map(c =>
+      '<div class="arow" style="align-items:center">' +
+        '<div class="arow-info">' +
+          '<b style="letter-spacing:.6px">' + esc(c.code) + (c.used ? ' <span style="color:#6b7280;font-size:11.5px">(Used)</span>' : ' <span style="color:#16a34a;font-size:11.5px">(Available)</span>') + '</b>' +
+          '<small>' + esc([c.name, c.phone, c.vehicle, c.date].filter(Boolean).join(" • ") || "Buyer") + '</small>' +
+        '</div>' +
+        '<div class="arow-btns">' +
+          (!c.used ? '<button class="abtn ok" onclick="copyBuyerCode(\\'' + esc(c.code) + '\\')">Copy</button>' : '') +
+          (!c.used ? '<button class="abtn" style="background:#dcfce7;color:#15803d;border-color:#bbf7d0" onclick="waBuyerCode(\\'' + esc(c.code) + '\\',\\'' + esc(c.phone || "") + '\\',\\'' + esc(c.name || "") + '\\',\\'' + esc(c.vehicle || "") + '\\')">WhatsApp</button>' : '') +
+          '<button class="abtn del" onclick="deleteBuyerCode(\\'' + esc(c.code) + '\\')">Delete</button>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+  } catch (e) {
+    box.innerHTML = '<div style="color:var(--accent);padding:8px;font-size:12.5px">Failed to load Purchase Codes.</div>';
+  }
+}
+async function generateBuyerCode(){
+  const name = document.getElementById("bcName").value.trim();
+  const phone = document.getElementById("bcPhone").value.trim();
+  const vehicle = document.getElementById("bcVehicle").value.trim();
+  const res = await fetch("/api/buyer-codes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ name, phone, vehicle })
+  });
+  if (res.status === 401) { adminLogout(); return; }
+  if (res.ok) {
+    const data = await res.json();
+    document.getElementById("bcName").value = "";
+    document.getElementById("bcPhone").value = "";
+    document.getElementById("bcVehicle").value = "";
+    showToast("Code generated: " + (data.item ? data.item.code : ""));
+    loadBuyerCodes();
+  }
+}
+function copyBuyerCode(code){
+  if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+  showToast("Copied: " + code);
+}
+function waBuyerCode(code, phone, name, vehicle){
+  const digits = String(phone || "").replace(/\\D/g, "");
+  const waNum = digits.length === 10 ? ("91" + digits) : digits;
+  const msg = "Thank you" + (name ? " " + name : "") + " for purchasing" + (vehicle ? " " + vehicle : " a vehicle") + " from " + site.shopName + "!\\n" +
+    "Your one-time Verified Buyer Review Code is: " + code + "\\n" +
+    "Please share your honest review on our website!";
+  window.open("https://wa.me/" + (waNum || "") + "?text=" + encodeURIComponent(msg), "_blank");
+}
+async function deleteBuyerCode(code){
+  if (!confirm("Delete Purchase Code " + code + "?")) return;
+  const res = await fetch("/api/buyer-codes", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ code })
+  });
+  if (res.status === 401) { adminLogout(); return; }
+  if (res.ok) {
+    showToast("Purchase Code deleted.");
+    loadBuyerCodes();
   }
 }
 async function loadAdminReviews(){
+  loadBuyerCodes();
   const box = document.getElementById("adminRevList");
   if (!box) return;
   box.innerHTML = '<div style="color:var(--muted);padding:12px">Loading reviews...</div>';
@@ -2337,7 +2453,7 @@ async function loadAdminReviews(){
     box.innerHTML = list.map(r =>
       '<div class="arow" style="align-items:flex-start">' +
         '<div class="arow-info">' +
-          '<b>' + esc(r.name) + ' • ' + starsText(r.rating) + (r.approved ? ' <span style="color:#16a34a;font-size:11.5px">(Approved)</span>' : ' <span style="color:#d97706;font-size:11.5px">(Pending)</span>') + '</b>' +
+          '<b>' + esc(r.name) + ' • ' + starsText(r.rating) + (r.approved ? ' <span style="color:#16a34a;font-size:11.5px">(Approved)</span>' : ' <span style="color:#d97706;font-size:11.5px">(Pending)</span>') + (r.buyerCode ? ' <span style="color:#2563eb;font-size:11px">[' + esc(r.buyerCode) + ']</span>' : ' <span style="color:#6b7280;font-size:11px">[Admin]</span>') + '</b>' +
           '<small>' + esc(r.text) + '</small><br>' +
           '<small>' + esc([r.vehicle, r.city, r.date].filter(Boolean).join(" • ")) + '</small>' +
         '</div>' +
@@ -2661,7 +2777,7 @@ export default {
         return jsonResponse(all.filter(r => r && r.approved === true));
       }
 
-      // Reviews POST (customer submission is pending; admin can publish immediately)
+      // Reviews POST (verified buyer code required for customers; admin can publish anytime without a code)
       if (url.pathname === "/api/reviews" && request.method === "POST") {
         const d = await request.json();
         const name = String(d.name || "").trim().slice(0, 60);
@@ -2671,6 +2787,25 @@ export default {
         const rating = Math.min(5, Math.max(1, Math.round(Number(d.rating) || 5)));
         if (!name || !text) return jsonResponse({ error: "Name and review are required" }, 400);
         const isAdmin = await isAuthorized(request, env);
+        let usedBuyerCode = "";
+        if (!isAdmin) {
+          const suppliedCode = String(d.buyerCode || "").trim().toUpperCase();
+          if (!suppliedCode) {
+            return jsonResponse({ error: "Only verified buyers can submit a review. Please enter your Purchase Code." }, 403);
+          }
+          const codes = (await env.MN_KV.get("buyer_codes", "json")) || [];
+          const codeList = Array.isArray(codes) ? codes : [];
+          const cIdx = codeList.findIndex(c => String(c.code || "").toUpperCase() === suppliedCode);
+          if (cIdx === -1) {
+            return jsonResponse({ error: "Invalid Purchase Code. Only customers who have bought a vehicle can submit a review." }, 403);
+          }
+          if (codeList[cIdx].used) {
+            return jsonResponse({ error: "This Purchase Code has already been used to submit a review." }, 403);
+          }
+          usedBuyerCode = suppliedCode;
+          codeList[cIdx] = { ...codeList[cIdx], used: true, usedAt: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) };
+          await env.MN_KV.put("buyer_codes", JSON.stringify(codeList));
+        }
         const approved = isAdmin && d.approved === true;
         const list = (await env.MN_KV.get("reviews", "json")) || [];
         const item = {
@@ -2681,6 +2816,8 @@ export default {
           city,
           rating,
           approved,
+          verifiedBuyer: true,
+          buyerCode: usedBuyerCode,
           date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
         };
         list.unshift(item);
@@ -2709,6 +2846,53 @@ export default {
         let list = (await env.MN_KV.get("reviews", "json")) || [];
         list = list.filter(r => String(r.id) !== String(id));
         await env.MN_KV.put("reviews", JSON.stringify(list));
+        return jsonResponse({ ok: true });
+      }
+
+      // Verified Buyer Codes GET (admin)
+      if (url.pathname === "/api/buyer-codes" && request.method === "GET") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const list = (await env.MN_KV.get("buyer_codes", "json")) || [];
+        return jsonResponse(Array.isArray(list) ? list : []);
+      }
+
+      // Verified Buyer Codes POST (admin generates a one-time review code)
+      if (url.pathname === "/api/buyer-codes" && request.method === "POST") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const d = await request.json();
+        const list = (await env.MN_KV.get("buyer_codes", "json")) || [];
+        const codeList = Array.isArray(list) ? list : [];
+        let code = "";
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const rnd = Math.floor(1000 + Math.random() * 9000);
+          const candidate = "MN-" + rnd;
+          if (!codeList.some(c => String(c.code || "").toUpperCase() === candidate)) {
+            code = candidate;
+            break;
+          }
+        }
+        if (!code) code = "MN-" + String(Date.now()).slice(-6);
+        const item = {
+          code,
+          name: String(d.name || "").trim().slice(0, 60),
+          phone: String(d.phone || "").trim().slice(0, 20),
+          vehicle: String(d.vehicle || "").trim().slice(0, 80),
+          used: false,
+          date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+        };
+        codeList.unshift(item);
+        await env.MN_KV.put("buyer_codes", JSON.stringify(codeList));
+        return jsonResponse({ ok: true, item });
+      }
+
+      // Verified Buyer Codes DELETE (admin)
+      if (url.pathname === "/api/buyer-codes" && request.method === "DELETE") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const { code } = await request.json();
+        const target = String(code || "").trim().toUpperCase();
+        let list = (await env.MN_KV.get("buyer_codes", "json")) || [];
+        list = (Array.isArray(list) ? list : []).filter(c => String(c.code || "").toUpperCase() !== target);
+        await env.MN_KV.put("buyer_codes", JSON.stringify(list));
         return jsonResponse({ ok: true });
       }
 
