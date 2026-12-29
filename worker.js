@@ -11,6 +11,8 @@ const DEFAULT_SETTINGS = {
   heroSub: "Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value & home delivery.",
   offerTitle: "New Year Bumper Offer",
   offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking",
+  logoText: "MN",
+  logoImg: "",
   adminPass: "1234"
 };
 
@@ -63,6 +65,16 @@ function normalizeProduct(p) {
   const cat = ["bike", "scooty", "car"].includes(String(p.cat || "").toLowerCase())
     ? String(p.cat).toLowerCase()
     : "bike";
+  const rawList = [];
+  if (Array.isArray(p.photos)) {
+    for (const u of p.photos) {
+      const s = String(u || "").trim();
+      if (s && !rawList.includes(s)) rawList.push(s);
+    }
+  }
+  const singlePhoto = String(p.photo || "").trim();
+  if (singlePhoto && !rawList.includes(singlePhoto)) rawList.unshift(singlePhoto);
+  const photos = rawList.slice(0, 5);
   return {
     id,
     name: String(p.name || "").trim(),
@@ -79,7 +91,8 @@ function normalizeProduct(p) {
     desc: String(p.desc || "").trim(),
     verified: p.verified !== false,
     status: p.status === "Sold" ? "Sold" : "Available",
-    photo: String(p.photo || "").trim()
+    photo: photos[0] || "",
+    photos
   };
 }
 
@@ -128,7 +141,25 @@ a{color:inherit;text-decoration:none}
 .site-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .header-inner{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
-.brand-logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--orange));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;letter-spacing:-.5px;box-shadow:0 4px 10px rgba(229,57,53,.28)}
+.brand-logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--orange));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;letter-spacing:-.5px;box-shadow:0 4px 10px rgba(229,57,53,.28);overflow:hidden;flex-shrink:0}
+.brand-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.vphoto-cnt{position:absolute;bottom:8px;right:8px;background:rgba(17,24,39,.78);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2}
+.gal-main{position:relative;border-radius:12px;overflow:hidden;background:#f3f4f6}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(17,24,39,.72);color:#fff;border:0;width:36px;height:36px;border-radius:999px;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3}
+.gal-nav.prev{left:8px}.gal-nav.next{right:8px}.gal-nav:hover{background:rgba(17,24,39,.92)}
+.gal-cnt{position:absolute;bottom:8px;right:8px;background:rgba(17,24,39,.78);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;z-index:3}
+.gal-thumbs{display:flex;gap:7px;margin-top:9px;overflow-x:auto;padding-bottom:4px}
+.gal-thumbs img{width:68px;height:48px;object-fit:cover;border-radius:7px;border:2px solid transparent;cursor:pointer;flex-shrink:0;opacity:.7;transition:.14s}
+.gal-thumbs img.on,.gal-thumbs img:hover{border-color:var(--accent);opacity:1}
+.vgal-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.vg-item{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:#fff}
+.vg-item img{width:100%;height:70px;object-fit:cover;display:block}
+.vg-x{position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:999px;border:0;background:rgba(220,38,38,.92);color:#fff;font-size:13px;font-weight:900;cursor:pointer;line-height:1}
+.vg-cov{position:absolute;left:3px;bottom:3px;background:rgba(22,163,74,.92);color:#fff;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:4px}
+.vg-mk{position:absolute;left:3px;bottom:3px;background:rgba(17,24,39,.78);color:#fff;font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:4px;border:0;cursor:pointer}
+.logo-adm-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:2px dashed #cbd5e1;border-radius:11px;background:var(--surface-alt)}
+.logo-adm-prev{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--orange));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;overflow:hidden;flex-shrink:0}
+.logo-adm-prev img{width:100%;height:100%;object-fit:cover;display:block}
 .brand-name{font-size:18px;font-weight:900;letter-spacing:-.4px;line-height:1.1}
 .brand-name span{color:var(--accent)}
 .brand-loc{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:2px}
@@ -716,13 +747,19 @@ a{color:inherit;text-decoration:none}
                 <select id="vStatus"><option value="Available">Available</option><option value="Sold">Sold</option></select>
               </div>
               <div class="form-field full"><label>Details / Condition</label><textarea id="vDesc" rows="2" placeholder="Color, condition, RC/Insurance status..."></textarea></div>
-              <div class="form-field full"><label>Photo URL (optional — or upload photo below)</label><input id="vPhotoUrl" placeholder="https://example.com/photo.jpg" oninput="previewUrlPhoto()"></div>
+              <div class="form-field full">
+                <label>Add Photo URL (optional — max 5 photos total)</label>
+                <div style="display:flex;gap:8px">
+                  <input id="vPhotoUrl" placeholder="https://example.com/photo.jpg" style="flex:1">
+                  <button type="button" class="abtn edit" onclick="addVehPhotoUrl()" style="white-space:nowrap">+ Add URL</button>
+                </div>
+              </div>
               <div class="form-field full">
                 <div class="photo-drop">
-                  <label style="font-weight:800;color:var(--green);display:block;margin-bottom:6px">📸 Upload Photo (Auto-compressed for fast loading)</label>
-                  <input type="file" id="vPhotoFile" accept="image/*" onchange="handlePhotoPick(this,'vPreview','vPhotoStatus','veh')">
-                  <img id="vPreview" alt="Vehicle Preview">
-                  <div id="vPhotoStatus" style="font-size:12px;color:var(--muted);margin-top:6px">Select image or paste URL above</div>
+                  <label style="font-weight:800;color:var(--green);display:block;margin-bottom:6px">📸 Upload 3–5 Photos (Select multiple • Auto-compressed)</label>
+                  <input type="file" id="vPhotoFile" accept="image/*" multiple onchange="handleMultiVehPhotos(this)">
+                  <div id="vPhotoStatus" style="font-size:12px;color:var(--muted);margin-top:6px">0 / 5 photos added (first photo is Cover)</div>
+                  <div id="vGalleryAdmin" class="vgal-admin"></div>
                 </div>
               </div>
               <div class="form-field full" style="flex-direction:row;align-items:center;gap:8px">
@@ -740,6 +777,21 @@ a{color:inherit;text-decoration:none}
         <!-- Tab 2: Site Settings -->
         <div id="tab-settings" style="display:none">
           <div class="form-grid">
+            <div class="form-field full">
+              <label>Shop Logo (Upload Photo or keep Short Text)</label>
+              <div class="logo-adm-box">
+                <div class="logo-adm-prev" id="sLogoPrev">MN</div>
+                <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:7px">
+                  <input type="file" id="sLogoFile" accept="image/*" onchange="handleLogoPick(this)">
+                  <div style="display:flex;gap:7px;flex-wrap:wrap">
+                    <input id="sLogoUrl" placeholder="Or paste Logo Image URL" oninput="handleLogoUrl()" style="flex:1;min-width:140px">
+                    <button type="button" class="abtn del" onclick="clearLogoPhoto()">Remove Photo</button>
+                  </div>
+                  <small id="sLogoStatus" style="color:var(--muted)">Upload your custom MNBIKEHUB logo photo (auto-compressed).</small>
+                </div>
+              </div>
+            </div>
+            <div class="form-field"><label>Logo Short Text (if no photo)</label><input id="sLogoText" maxlength="4" placeholder="MN" oninput="renderLogoPrev()"></div>
             <div class="form-field"><label>Shop Name</label><input id="sShopName"></div>
             <div class="form-field"><label>City / Region</label><input id="sCity"></div>
             <div class="form-field full"><label>Tagline</label><input id="sTagline"></div>
@@ -787,6 +839,10 @@ let payMethod = "COD";
 let currentCat = "all";
 let adminPass = sessionStorage.getItem("mn_admin_pass") || "";
 let vehPhotoData = "";
+let vehPhotos = [];
+let logoDraft = "";
+let detailGallery = [];
+let detailIdx = 0;
 let exPhotoData = "";
 
 const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Crect fill='%23e5e7eb' width='640' height='400'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%236b7280' font-family='Arial' font-size='22'%3ENo Photo Available%3C/text%3E%3C/svg%3E";
@@ -830,7 +886,13 @@ function applySiteSettings(){
   const parts = String(site.shopName || "MN BIKE HUB").split(" ");
   const first = parts[0] || "MN";
   const rest = parts.slice(1).join(" ");
-  document.getElementById("logoBadge").textContent = first.slice(0, 2).toUpperCase();
+  const lTxt = (site.logoText || first.slice(0, 2) || "MN").toUpperCase();
+  const lEl = document.getElementById("logoBadge");
+  if (site.logoImg) {
+    lEl.innerHTML = '<img src="' + esc(site.logoImg) + '" alt="Logo" onerror="this.parentElement.textContent=\\'' + esc(lTxt) + '\\'">';
+  } else {
+    lEl.textContent = lTxt;
+  }
   document.getElementById("headerShopName").innerHTML = esc(first) + (rest ? " <span>" + esc(rest) + "</span>" : "");
   document.getElementById("headerCity").textContent = site.city || "";
   // Keep the scrolling English + Assamese Happy New Year 2027 marquee intact
@@ -977,6 +1039,7 @@ function renderGrid(list){
           (!isSold && off > 0 ? '<span class="vbadge off">' + off + '% OFF</span>' : '') +
         '</div>' +
         '<span class="vcat-pill">' + esc(p.cat) + '</span>' +
+        ((Array.isArray(p.photos) && p.photos.length > 1) ? '<span class="vphoto-cnt">📷 ' + p.photos.length + '</span>' : '') +
       '</div>' +
       '<div class="vbody">' +
         '<div class="vtitle" onclick="openDetail(\\'' + esc(p.id) + '\\')">' + esc(title) + '</div>' +
@@ -999,17 +1062,37 @@ function renderGrid(list){
 
 function findProduct(id){ return products.find(p => String(p.id) === String(id)); }
 
+function setDetailImg(idx){
+  if (!detailGallery.length) return;
+  detailIdx = (idx + detailGallery.length) % detailGallery.length;
+  const img = document.getElementById("detailMainImg");
+  if (img) img.src = detailGallery[detailIdx];
+  const cnt = document.getElementById("detailGalCnt");
+  if (cnt) cnt.textContent = (detailIdx + 1) + " / " + detailGallery.length;
+  const thumbs = document.querySelectorAll("#detailThumbs img");
+  thumbs.forEach(function(el, i){ el.classList.toggle("on", i === detailIdx); });
+}
+
 function openDetail(id){
   const p = findProduct(id);
   if (!p) return;
   const title = (p.year ? p.year + " " : "") + p.name;
   const off = p.oldP > p.price && p.price > 0 ? Math.round(((p.oldP - p.price) / p.oldP) * 100) : 0;
   const isSold = p.status === "Sold";
+  detailGallery = (Array.isArray(p.photos) && p.photos.length) ? p.photos.slice() : (p.photo ? [p.photo] : [FALLBACK_IMG]);
+  detailIdx = 0;
+  const multi = detailGallery.length > 1;
+  const galHtml =
+    '<div class="gal-main">' +
+      '<img id="detailMainImg" class="detail-img" src="' + esc(detailGallery[0]) + '" alt="' + esc(title) + '" onerror="this.src=FALLBACK_IMG">' +
+      (multi ? '<button type="button" class="gal-nav prev" onclick="setDetailImg(detailIdx-1)">‹</button><button type="button" class="gal-nav next" onclick="setDetailImg(detailIdx+1)">›</button><span id="detailGalCnt" class="gal-cnt">1 / ' + detailGallery.length + '</span>' : '') +
+    '</div>' +
+    (multi ? '<div id="detailThumbs" class="gal-thumbs">' + detailGallery.map(function(u, i){ return '<img src="' + esc(u) + '" class="' + (i === 0 ? 'on' : '') + '" onclick="setDetailImg(' + i + ')" onerror="this.src=FALLBACK_IMG">'; }).join("") + '</div>' : '');
   document.getElementById("detailTitle").textContent = title;
   document.getElementById("detailBody").innerHTML =
     '<div class="detail-grid">' +
       '<div>' +
-        '<img class="detail-img" src="' + esc(p.photo || FALLBACK_IMG) + '" alt="' + esc(title) + '" onerror="this.src=FALLBACK_IMG">' +
+        galHtml +
         '<div style="margin-top:12px;font-size:14px;color:#374151;line-height:1.6"><b>Condition &amp; Notes:</b><br>' + esc(p.desc || "Well maintained vehicle, inspect and test ride available at our showroom.") + '</div>' +
       '</div>' +
       '<div>' +
@@ -1303,6 +1386,117 @@ function renderAdminVehicles(){
   ).join("");
 }
 
+function renderVehGallery(){
+  const box = document.getElementById("vGalleryAdmin");
+  const st = document.getElementById("vPhotoStatus");
+  if (!box) return;
+  if (st) st.textContent = vehPhotos.length + " / 5 photos added" + (vehPhotos.length ? " (first photo is Cover)" : " — select 3–5 photos or add URL");
+  box.innerHTML = vehPhotos.map(function(u, i){
+    return '<div class="vg-item">' +
+      '<img src="' + esc(u) + '" alt="Photo ' + (i + 1) + '" onerror="this.src=FALLBACK_IMG">' +
+      '<button type="button" class="vg-x" onclick="removeVehPhoto(' + i + ')" title="Remove">×</button>' +
+      (i === 0 ? '<span class="vg-cov">COVER</span>' : '<button type="button" class="vg-mk" onclick="makeVehCover(' + i + ')">Cover</button>') +
+    '</div>';
+  }).join("");
+}
+
+function removeVehPhoto(i){
+  vehPhotos.splice(i, 1);
+  vehPhotoData = vehPhotos[0] || "";
+  renderVehGallery();
+}
+
+function makeVehCover(i){
+  if (i <= 0 || i >= vehPhotos.length) return;
+  const picked = vehPhotos.splice(i, 1)[0];
+  vehPhotos.unshift(picked);
+  vehPhotoData = vehPhotos[0] || "";
+  renderVehGallery();
+}
+
+function addVehPhotoUrl(){
+  const inp = document.getElementById("vPhotoUrl");
+  const url = inp.value.trim();
+  if (!url || !/^https?:\\/\\//i.test(url)) { alert("Please paste a valid http/https image URL."); return; }
+  if (vehPhotos.length >= 5) { alert("Maximum 5 photos allowed per vehicle."); return; }
+  if (!vehPhotos.includes(url)) vehPhotos.push(url);
+  vehPhotoData = vehPhotos[0] || "";
+  inp.value = "";
+  renderVehGallery();
+}
+
+async function handleMultiVehPhotos(input){
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  const st = document.getElementById("vPhotoStatus");
+  const slots = 5 - vehPhotos.length;
+  if (slots <= 0) {
+    alert("Maximum 5 photos already added. Remove one to add another.");
+    input.value = "";
+    return;
+  }
+  const batch = files.slice(0, slots);
+  st.textContent = "Compressing " + batch.length + " photo(s)...";
+  for (let i = 0; i < batch.length; i++) {
+    try {
+      const dataUrl = await compressImage(batch[i], 880, 0.68);
+      vehPhotos.push(dataUrl);
+    } catch (e) {}
+  }
+  if (files.length > slots) showToast("Max 5 photos kept per vehicle.");
+  vehPhotoData = vehPhotos[0] || "";
+  input.value = "";
+  renderVehGallery();
+}
+
+function renderLogoPrev(){
+  const prev = document.getElementById("sLogoPrev");
+  const txt = (document.getElementById("sLogoText")?.value || site.logoText || "MN").trim().toUpperCase();
+  if (!prev) return;
+  if (logoDraft) {
+    prev.innerHTML = '<img src="' + esc(logoDraft) + '" alt="Logo" onerror="this.parentElement.textContent=\\'' + esc(txt) + '\\'">';
+  } else {
+    prev.textContent = txt || "MN";
+  }
+}
+
+async function handleLogoPick(input){
+  const f = input.files[0];
+  if (!f) return;
+  const st = document.getElementById("sLogoStatus");
+  if (st) st.textContent = "Compressing logo...";
+  try {
+    const dataUrl = await compressImage(f, 300, 0.82);
+    logoDraft = dataUrl;
+    document.getElementById("sLogoUrl").value = "";
+    renderLogoPrev();
+    if (st) st.textContent = "✅ Logo ready — click Save Website Settings!";
+  } catch (e) {
+    if (st) st.textContent = "Could not process logo image.";
+  }
+}
+
+function handleLogoUrl(){
+  const url = document.getElementById("sLogoUrl").value.trim();
+  const st = document.getElementById("sLogoStatus");
+  if (url && /^https?:\\/\\//i.test(url)) {
+    logoDraft = url;
+    renderLogoPrev();
+    if (st) st.textContent = "Using logo image URL — click Save!";
+  }
+}
+
+function clearLogoPhoto(){
+  logoDraft = "";
+  const fu = document.getElementById("sLogoFile");
+  const uu = document.getElementById("sLogoUrl");
+  if (fu) fu.value = "";
+  if (uu) uu.value = "";
+  renderLogoPrev();
+  const st = document.getElementById("sLogoStatus");
+  if (st) st.textContent = "Photo removed (using short text). Click Save!";
+}
+
 function resetVehForm(){
   document.getElementById("editVehId").value = "";
   document.getElementById("vehFormHeading").textContent = "➕ Add New Vehicle";
@@ -1316,9 +1510,9 @@ function resetVehForm(){
   document.getElementById("vStatus").value = "Available";
   document.getElementById("vVerified").checked = true;
   document.getElementById("vPhotoFile").value = "";
-  document.getElementById("vPreview").style.display = "none";
-  document.getElementById("vPhotoStatus").textContent = "Select image or paste URL above";
   vehPhotoData = "";
+  vehPhotos = [];
+  renderVehGallery();
 }
 
 function editVehicle(id){
@@ -1343,24 +1537,10 @@ function editVehicle(id){
   document.getElementById("vDesc").value = p.desc || "";
   document.getElementById("vVerified").checked = p.verified !== false;
   document.getElementById("vPhotoFile").value = "";
-  if (p.photo && p.photo.startsWith("data:")) {
-    vehPhotoData = p.photo;
-    document.getElementById("vPhotoUrl").value = "";
-    document.getElementById("vPreview").src = p.photo;
-    document.getElementById("vPreview").style.display = "block";
-    document.getElementById("vPhotoStatus").textContent = "Keeping current uploaded photo";
-  } else {
-    vehPhotoData = "";
-    document.getElementById("vPhotoUrl").value = p.photo || "";
-    if (p.photo) {
-      document.getElementById("vPreview").src = p.photo;
-      document.getElementById("vPreview").style.display = "block";
-      document.getElementById("vPhotoStatus").textContent = "Using current photo URL";
-    } else {
-      document.getElementById("vPreview").style.display = "none";
-      document.getElementById("vPhotoStatus").textContent = "No photo set";
-    }
-  }
+  document.getElementById("vPhotoUrl").value = "";
+  vehPhotos = (Array.isArray(p.photos) && p.photos.length) ? p.photos.slice(0, 5) : (p.photo ? [p.photo] : []);
+  vehPhotoData = vehPhotos[0] || "";
+  renderVehGallery();
   document.getElementById("adminModal").querySelector(".modal").scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -1368,8 +1548,11 @@ async function saveVehicle(){
   const id = document.getElementById("editVehId").value;
   const name = document.getElementById("vName").value.trim();
   const price = Number(document.getElementById("vPrice").value) || 0;
-  const urlPhoto = document.getElementById("vPhotoUrl").value.trim();
-  const photo = vehPhotoData || urlPhoto;
+  const pendingUrl = document.getElementById("vPhotoUrl").value.trim();
+  if (pendingUrl && /^https?:\\/\\//i.test(pendingUrl) && vehPhotos.length < 5 && !vehPhotos.includes(pendingUrl)) {
+    vehPhotos.push(pendingUrl);
+  }
+  const photo = vehPhotos[0] || "";
   if (!name || !price) { alert("Please enter Vehicle Name and Selling Price."); return; }
 
   const payload = {
@@ -1388,7 +1571,8 @@ async function saveVehicle(){
     status: document.getElementById("vStatus").value,
     desc: document.getElementById("vDesc").value.trim(),
     verified: document.getElementById("vVerified").checked,
-    photo
+    photo,
+    photos: vehPhotos.slice(0, 5)
   };
 
   const btn = document.getElementById("saveVehBtn");
@@ -1443,6 +1627,11 @@ function fillSettingsForm(){
   document.getElementById("sHeroSub").value = site.heroSub || "";
   document.getElementById("sOfferTitle").value = site.offerTitle || "";
   document.getElementById("sOfferText").value = site.offerText || "";
+  document.getElementById("sLogoText").value = site.logoText || "MN";
+  logoDraft = site.logoImg || "";
+  document.getElementById("sLogoUrl").value = (logoDraft && !logoDraft.startsWith("data:")) ? logoDraft : "";
+  document.getElementById("sLogoFile").value = "";
+  renderLogoPrev();
   document.getElementById("sNewPass").value = "";
 }
 
@@ -1460,7 +1649,9 @@ async function saveSettings(){
     heroTitle: document.getElementById("sHeroTitle").value.trim(),
     heroSub: document.getElementById("sHeroSub").value.trim(),
     offerTitle: document.getElementById("sOfferTitle").value.trim(),
-    offerText: document.getElementById("sOfferText").value.trim()
+    offerText: document.getElementById("sOfferText").value.trim(),
+    logoText: (document.getElementById("sLogoText").value.trim() || "MN").toUpperCase(),
+    logoImg: logoDraft
   };
   if (newPass) payload.adminPass = newPass;
 
@@ -1800,7 +1991,8 @@ export default {
         const current = await getSettings(env);
         const allowed = [
           "shopName", "tagline", "city", "address", "phone", "whatsapp", "upi",
-          "topbarText", "heroTitle", "heroSub", "offerTitle", "offerText"
+          "topbarText", "heroTitle", "heroSub", "offerTitle", "offerText",
+          "logoText", "logoImg"
         ];
         const next = { ...current };
         for (const k of allowed) {
