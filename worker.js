@@ -333,9 +333,40 @@ a{color:inherit;text-decoration:none}
   .footer-inner{grid-template-columns:1fr}
   .arow{flex-wrap:wrap}
 }
+/* Happy New Year 2027 Full-Screen Celebration Splash */
+.ny27-overlay{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 38%,#1b1035 0%,#0b0d1f 52%,#04050c 100%);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:hidden;opacity:1;transition:opacity .6s ease,visibility .6s ease}
+.ny27-overlay.ny27-hide{opacity:0;visibility:hidden;pointer-events:none}
+#ny27Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ny27-content{position:relative;z-index:2;max-width:680px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 20px;border-radius:28px;background:rgba(8,10,24,.34);backdrop-filter:blur(4px);border:1px solid rgba(251,191,36,.28);box-shadow:0 0 60px rgba(245,158,11,.16),inset 0 0 30px rgba(255,215,0,.06);animation:ny27Pop .7s cubic-bezier(.16,.95,.3,1.2) both}
+.ny27-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(253,224,71,.48);color:#fde68a;font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;text-shadow:0 0 12px rgba(251,191,36,.5)}
+.ny27-title{margin:0;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:1.05;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 22%,#f59e0b 45%,#fff8dc 55%,#fbbf24 78%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,.65)) drop-shadow(0 4px 24px rgba(245,158,11,.45));animation:ny27Shimmer 3.2s linear infinite}
+.ny27-sub{margin:0;font-size:clamp(15px,3.6vw,21px);font-weight:700;color:#fef3c7;letter-spacing:.4px;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 16px rgba(251,191,36,.28);line-height:1.4}
+.ny27-divider{width:92px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#fbbf24,#fef08a,#fbbf24,transparent);margin:2px 0;box-shadow:0 0 14px rgba(251,191,36,.65)}
+.ny27-btn{margin-top:8px;padding:14px 32px;border:0;border-radius:999px;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 48%,#f97316 100%);color:#1a1102;font-size:clamp(14px,3.4vw,16.5px);font-weight:900;letter-spacing:.4px;cursor:pointer;box-shadow:0 0 0 4px rgba(251,191,36,.22),0 10px 30px rgba(245,158,11,.48);transition:transform .18s ease,box-shadow .18s ease;display:inline-flex;align-items:center;gap:8px}
+.ny27-btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 0 6px rgba(251,191,36,.3),0 14px 36px rgba(245,158,11,.62)}
+.ny27-btn:active{transform:scale(.97)}
+.ny27-anar-base{position:absolute;bottom:0;width:36px;height:20px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,rgba(255,244,190,.95),rgba(251,146,60,.55) 55%,transparent 80%);filter:blur(3px);pointer-events:none;z-index:1}
+.ny27-anar-left{left:14%;transform:translateX(-50%)}
+.ny27-anar-right{right:14%;transform:translateX(50%)}
+@keyframes ny27Shimmer{0%{background-position:0% center}100%{background-position:220% center}}
+@keyframes ny27Pop{0%{opacity:0;transform:scale(.82) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@media(max-width:560px){.ny27-content{padding:22px 14px;border-radius:22px}.ny27-btn{width:100%;max-width:280px;justify-content:center}.ny27-anar-left{left:12%}.ny27-anar-right{right:12%}}
 </style>
 </head>
 <body>
+
+<div class="ny27-overlay" id="ny27Overlay" role="dialog" aria-modal="true" aria-label="Happy New Year 2027 Celebration">
+  <canvas id="ny27Canvas"></canvas>
+  <div class="ny27-anar-base ny27-anar-left" aria-hidden="true"></div>
+  <div class="ny27-anar-base ny27-anar-right" aria-hidden="true"></div>
+  <div class="ny27-content">
+    <div class="ny27-badge">✨ Celebrate 2027 ✨</div>
+    <h1 class="ny27-title">HAPPY NEW YEAR 2027</h1>
+    <div class="ny27-divider"></div>
+    <p class="ny27-sub">MN BIKE HUB - Wishing You A Happy New Year</p>
+    <button class="ny27-btn" id="ny27EnterBtn" onclick="closeNy2027()">Continue to Website →</button>
+  </div>
+</div>
 
 <div class="topbar" id="topbarText">
   <div class="topbar-track">
@@ -1525,6 +1556,208 @@ function startSearchPh(){
   }, 2200);
 }
 startSearchPh();
+
+let ny27Raf = null;
+let ny27Running = false;
+function closeNy2027(){
+  ny27Running = false;
+  if (ny27Raf) { cancelAnimationFrame(ny27Raf); ny27Raf = null; }
+  const ov = document.getElementById("ny27Overlay");
+  if (ov) ov.classList.add("ny27-hide");
+  document.body.style.overflow = "";
+}
+function startNy2027(){
+  const ov = document.getElementById("ny27Overlay");
+  const cv = document.getElementById("ny27Canvas");
+  if (!ov || !cv) return;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  document.body.style.overflow = "hidden";
+  ny27Running = true;
+
+  let W = 0, H = 0, dpr = 1;
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.floor(W * dpr);
+    cv.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", function(){ if (ny27Running) resize(); });
+
+  const fwColors = ["#fbbf24","#fef08a","#f97316","#ef4444","#ec4899","#22d3ee","#4ade80","#ffffff","#a78bfa"];
+  const cfColors = ["#fbbf24","#ef4444","#22d3ee","#4ade80","#f472b6","#fb923c","#ffffff","#c084fc"];
+  const rockets = [];
+  const sparks = [];
+  const anarSparks = [];
+  const confetti = [];
+
+  const cfCount = Math.min(85, Math.max(40, Math.floor(W / 14)));
+  for (let i = 0; i < cfCount; i++) {
+    confetti.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      w: 5 + Math.random() * 6,
+      h: 3 + Math.random() * 4,
+      vy: 1.2 + Math.random() * 2.2,
+      vx: (Math.random() - 0.5) * 0.8,
+      ang: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.14,
+      sway: Math.random() * Math.PI * 2,
+      col: cfColors[i % cfColors.length]
+    });
+  }
+
+  function spawnBurst(x, y, baseCol, count){
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      const sp = 1.6 + Math.random() * 4.8;
+      const c = Math.random() < 0.25 ? "#fef08a" : (Math.random() < 0.18 ? "#ffffff" : baseCol);
+      sparks.push({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        alpha: 1,
+        decay: 0.012 + Math.random() * 0.016,
+        size: 1.6 + Math.random() * 2.2,
+        col: c,
+        grav: 0.055 + Math.random() * 0.025
+      });
+    }
+  }
+
+  function launchRocket(){
+    const tx = W * (0.1 + Math.random() * 0.8);
+    const ty = H * (0.12 + Math.random() * 0.34);
+    rockets.push({
+      x: tx + (Math.random() - 0.5) * 80,
+      y: H + 8,
+      vx: (tx - (tx + (Math.random() - 0.5) * 40)) * 0.012,
+      vy: -(9.5 + Math.random() * 4.2),
+      ty: ty,
+      col: fwColors[Math.floor(Math.random() * fwColors.length)]
+    });
+  }
+
+  function emitAnar(cx){
+    const perFrame = W < 560 ? 3 : 4;
+    for (let i = 0; i < perFrame; i++) {
+      const spread = (Math.random() - 0.5) * 0.42;
+      const speed = 5.5 + Math.random() * (W < 560 ? 6.2 : 8.5);
+      const r = Math.random();
+      const col = r < 0.35 ? "#ffffff" : (r < 0.72 ? "#fde047" : (r < 0.9 ? "#fb923c" : "#f97316"));
+      anarSparks.push({
+        x: cx + (Math.random() - 0.5) * 8,
+        y: H - 2,
+        vx: Math.sin(spread) * speed,
+        vy: -Math.cos(spread) * speed,
+        alpha: 1,
+        decay: 0.016 + Math.random() * 0.02,
+        size: 1.3 + Math.random() * 2.1,
+        col: col
+      });
+    }
+  }
+
+  // Opening festive bursts right away
+  spawnBurst(W * 0.25, H * 0.26, "#fbbf24", 36);
+  spawnBurst(W * 0.75, H * 0.22, "#ef4444", 36);
+  spawnBurst(W * 0.5, H * 0.18, "#22d3ee", 32);
+
+  let tick = 0;
+  function frame(){
+    if (!ny27Running) return;
+    tick++;
+    ctx.fillStyle = "rgba(6, 7, 20, 0.22)";
+    ctx.fillRect(0, 0, W, H);
+
+    // Launch sky rockets & crackers periodically
+    if (tick % 32 === 0) launchRocket();
+    if (tick % 58 === 0) {
+      const cx = W * (0.14 + Math.random() * 0.72);
+      const cy = H * (0.12 + Math.random() * 0.42);
+      spawnBurst(cx, cy, fwColors[Math.floor(Math.random() * fwColors.length)], W < 560 ? 28 : 42);
+    }
+
+    // Rockets rising
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const rk = rockets[i];
+      rk.x += rk.vx;
+      rk.y += rk.vy;
+      rk.vy += 0.08;
+      ctx.beginPath();
+      ctx.arc(rk.x, rk.y, 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#fef08a";
+      ctx.fill();
+      if (rk.y <= rk.ty || rk.vy >= -0.8) {
+        spawnBurst(rk.x, rk.y, rk.col, W < 560 ? 32 : 48);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // Anar fountains (left & right corners)
+    const leftAnarX = W < 560 ? W * 0.12 : W * 0.14;
+    const rightAnarX = W < 560 ? W * 0.88 : W * 0.86;
+    emitAnar(leftAnarX);
+    emitAnar(rightAnarX);
+
+    for (let i = anarSparks.length - 1; i >= 0; i--) {
+      const p = anarSparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.18;
+      p.vx *= 0.992;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0 || p.y > H + 10) { anarSparks.splice(i, 1); continue; }
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Firework & cracker sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vx *= 0.975;
+      s.vy = s.vy * 0.975 + s.grav;
+      s.alpha -= s.decay;
+      if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = s.col;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Falling confetti
+    ctx.globalAlpha = 0.92;
+    for (let i = 0; i < confetti.length; i++) {
+      const c = confetti[i];
+      c.sway += 0.04;
+      c.x += c.vx + Math.sin(c.sway) * 0.7;
+      c.y += c.vy;
+      c.ang += c.spin;
+      if (c.y > H + 12) { c.y = -12; c.x = Math.random() * W; }
+      if (c.x < -12) c.x = W + 12;
+      if (c.x > W + 12) c.x = -12;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.ang);
+      ctx.fillStyle = c.col;
+      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ny27Raf = requestAnimationFrame(frame);
+  }
+  ny27Raf = requestAnimationFrame(frame);
+}
+startNy2027();
 
 initData();
 </script>
