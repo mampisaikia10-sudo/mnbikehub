@@ -1,0 +1,1603 @@
+const DEFAULT_SETTINGS = {
+  shopName: "MN BIKE HUB",
+  tagline: "Trusted Pre-Owned Bikes, Scooters & Cars",
+  city: "Gohpur, Assam",
+  address: "Dubia, Gohpur, Biswanath, Assam - 784178",
+  phone: "8135916637",
+  whatsapp: "918135916637",
+  upi: "8011040016@ybl",
+  topbarText: "EXCHANGE OFFER: Exchange your old bike/scooty & get extra Rs.5,000 discount • Home Delivery Across Assam",
+  heroTitle: "Buy & Exchange Used Bikes, Scooters & Cars",
+  heroSub: "Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value & home delivery.",
+  offerTitle: "New Year Bumper Offer",
+  offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking",
+  adminPass: "1234"
+};
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Password"
+};
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...CORS_HEADERS, "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const ha = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(a || ""))));
+  const hb = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(String(b || ""))));
+  if (ha.length !== hb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ha.length; i++) diff |= ha[i] ^ hb[i];
+  return diff === 0;
+}
+
+async function getSettings(env) {
+  const saved = (await env.MN_KV.get("settings", "json")) || {};
+  return { ...DEFAULT_SETTINGS, ...saved };
+}
+
+function publicSettings(s) {
+  const { adminPass, ...rest } = s;
+  return rest;
+}
+
+async function isAuthorized(request, env) {
+  const supplied = request.headers.get("X-Admin-Password") || "";
+  if (!supplied) return false;
+  const s = await getSettings(env);
+  return safeEqual(supplied, s.adminPass || "1234");
+}
+
+function normalizeProduct(p) {
+  const id = p.id != null && String(p.id).trim() !== "" ? String(p.id) : String(Date.now());
+  const price = Math.max(0, Number(p.price) || 0);
+  const oldP = Math.max(0, Number(p.oldP) || 0);
+  const year = Number(p.year) || 0;
+  const km = Math.max(0, Number(p.km) || 0);
+  const cat = ["bike", "scooty", "car"].includes(String(p.cat || "").toLowerCase())
+    ? String(p.cat).toLowerCase()
+    : "bike";
+  return {
+    id,
+    name: String(p.name || "").trim(),
+    brand: String(p.brand || "").trim(),
+    year,
+    price,
+    oldP,
+    cat,
+    km,
+    fuel: String(p.fuel || "Petrol").trim(),
+    trans: String(p.trans || (cat === "scooty" ? "Automatic" : "Manual")).trim(),
+    owner: String(p.owner || "1st Owner").trim(),
+    loc: String(p.loc || "Gohpur, Assam").trim(),
+    desc: String(p.desc || "").trim(),
+    verified: p.verified !== false,
+    status: p.status === "Sold" ? "Sold" : "Available",
+    photo: String(p.photo || "").trim()
+  };
+}
+
+const APP_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MN BIKE HUB - Used Bikes, Scooters &amp; Cars in Gohpur</title>
+<style>
+:root{
+  --bg:#f4f5f7;
+  --surface:#ffffff;
+  --surface-alt:#f9fafb;
+  --border:#e5e7eb;
+  --border-strong:#d1d5db;
+  --text:#111827;
+  --muted:#6b7280;
+  --accent:#e53935;
+  --accent-dark:#c62828;
+  --accent-soft:#fef2f2;
+  --orange:#ff6d00;
+  --green:#16a34a;
+  --green-soft:#f0fdf4;
+  --dark:#1a1d21;
+  --radius:12px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,Arial,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:84px}
+button,input,select,textarea{font:inherit}
+a{color:inherit;text-decoration:none}
+
+/* Announcement bar */
+.topbar{background:var(--dark);color:#fff;font-size:12.5px;font-weight:600;padding:8px 16px;text-align:center;letter-spacing:.1px}
+.topbar span.dot{color:var(--orange);margin:0 8px}
+
+/* Sticky Header */
+.site-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.header-inner{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.brand-logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--orange));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;letter-spacing:-.5px;box-shadow:0 4px 10px rgba(229,57,53,.28)}
+.brand-name{font-size:18px;font-weight:900;letter-spacing:-.4px;line-height:1.1}
+.brand-name span{color:var(--accent)}
+.brand-loc{font-size:11.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:4px;margin-top:2px}
+.search-wrap{flex:1;min-width:210px;display:flex;align-items:center;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:999px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.search-wrap:focus-within{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(229,57,53,.1)}
+.search-wrap input{flex:1;border:0;outline:0;background:transparent;padding:10px 16px;font-size:14px;color:var(--text)}
+.search-wrap button{border:0;background:var(--accent);color:#fff;padding:10px 18px;font-weight:700;font-size:13.5px;cursor:pointer;transition:background .15s}
+.search-wrap button:hover{background:var(--accent-dark)}
+.header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.hbtn{border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 13px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}
+.hbtn:hover{border-color:var(--border-strong);background:var(--surface-alt)}
+.hbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hbtn.primary:hover{background:var(--accent-dark)}
+.hbtn.green{background:var(--green-soft);color:var(--green);border-color:#bbf7d0}
+.badge-count{background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;min-width:18px;text-align:center}
+
+/* Category subnav */
+.cat-nav{background:#fff;border-bottom:1px solid var(--border)}
+.cat-nav-inner{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-x:auto}
+.cat-tabs{display:flex;gap:4px}
+.cat-tab{padding:11px 16px;font-size:13.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:all .15s}
+.cat-tab:hover{color:var(--text)}
+.cat-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.offer-pill{font-size:12px;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:5px 12px;border-radius:999px;white-space:nowrap}
+
+/* Hero Banner */
+.hero{background:linear-gradient(120deg,#1a1d21 0%,#262b33 58%,#7f1d1d 100%);color:#fff;padding:28px 16px}
+.hero-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.3fr .9fr;gap:24px;align-items:center}
+.hero h1{font-size:30px;font-weight:900;letter-spacing:-.6px;line-height:1.15;margin-bottom:8px}
+.hero p{color:#d1d5db;font-size:14.5px;max-width:580px;margin-bottom:18px}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hero-cta{padding:11px 20px;border-radius:10px;border:0;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.hero-cta.red{background:var(--accent);color:#fff}
+.hero-cta.red:hover{background:var(--accent-dark)}
+.hero-cta.outline{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.hero-cta.outline:hover{background:rgba(255,255,255,.18)}
+.hero-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:14px;padding:18px}
+.hero-card h3{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px}
+.hero-card p{font-size:13px;color:#f3f4f6;margin-bottom:12px}
+.trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:700;color:#e5e7eb}
+.trust-item{background:rgba(0,0,0,.22);padding:8px 10px;border-radius:8px;display:flex;align-items:center;gap:6px}
+
+/* Main Marketplace Layout */
+.container{max-width:1280px;margin:20px auto;padding:0 16px}
+.market-layout{display:grid;grid-template-columns:265px 1fr;gap:20px;align-items:start}
+
+/* Filters Sidebar */
+.sidebar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:86px;box-shadow:var(--shadow)}
+.sidebar-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.sidebar-head h2{font-size:15px;font-weight:800}
+.clear-btn{border:0;background:transparent;color:var(--accent);font-size:12.5px;font-weight:700;cursor:pointer}
+.fgroup{margin-bottom:15px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.fgroup:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.fgroup label.ftitle{display:block;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#374151;margin-bottom:8px}
+.fgroup select{width:100%;padding:9px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-size:13.5px;color:var(--text)}
+.chip-grid{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;font-weight:600;background:#fff;color:#374151;cursor:pointer;transition:all .12s}
+.fchip:hover{border-color:var(--accent);color:var(--accent)}
+.fchip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+
+/* Results Toolbar */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.toolbar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.results-count{font-size:15px;font-weight:800}
+.results-count span{color:var(--muted);font-weight:600;font-size:13px;margin-left:4px}
+.mobile-filter-btn{display:none;border:1px solid var(--border-strong);background:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
+.sort-wrap{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.sort-wrap select{padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;background:#fff;font-size:13px;font-weight:700;color:var(--text)}
+
+/* Vehicle Grid & Cards (carandbike style) */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.vcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;display:flex;flex-direction:column}
+.vcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#d1d5db}
+.vimg-wrap{position:relative;aspect-ratio:16/10;background:#e5e7eb;overflow:hidden;cursor:pointer}
+.vimg-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .28s ease;display:block}
+.vcard:hover .vimg-wrap img{transform:scale(1.04)}
+.vbadges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.vbadge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px;letter-spacing:.2px;box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.vbadge.verified{background:var(--green);color:#fff}
+.vbadge.off{background:var(--accent);color:#fff}
+.vbadge.sold{background:#111827;color:#fff}
+.vcat-pill{position:absolute;top:10px;right:10px;background:rgba(17,24,39,.78);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+.vbody{padding:14px;display:flex;flex-direction:column;flex:1}
+.vtitle{font-size:16px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:4px;cursor:pointer}
+.vtitle:hover{color:var(--accent)}
+.vsub{font-size:12.5px;color:var(--muted);margin-bottom:10px;min-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vspecs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.vspec{font-size:11.5px;font-weight:600;color:#374151;background:#f3f4f6;padding:4px 8px;border-radius:6px}
+.vprice-row{margin-top:auto;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vprice{font-size:20px;font-weight:900;color:var(--text)}
+.vprice s{font-size:13px;color:var(--muted);font-weight:500;margin-left:5px}
+.vemi{font-size:11.5px;color:var(--accent);font-weight:700}
+.vloc{font-size:12px;color:var(--muted);margin:6px 0 11px;display:flex;align-items:center;gap:4px}
+.vactions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vbtn{padding:9px 10px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;border:1px solid var(--border-strong);background:#fff;color:var(--text);transition:all .14s;text-align:center}
+.vbtn:hover{background:#f9fafb}
+.vbtn.buy{background:var(--accent);color:#fff;border-color:var(--accent)}
+.vbtn.buy:hover{background:var(--accent-dark)}
+.vbtn.ex{grid-column:1/-1;background:var(--green-soft);color:var(--green);border-color:#bbf7d0}
+.vbtn.ex:hover{background:#dcfce7}
+.vbtn:disabled{opacity:.5;cursor:not-allowed}
+
+.empty-state{background:#fff;border:1px dashed var(--border-strong);border-radius:var(--radius);padding:48px 20px;text-align:center;color:var(--muted)}
+.empty-state h3{color:var(--text);margin-bottom:6px}
+
+/* Bottom floating bar (mobile friendly) */
+.float-wa{position:fixed;bottom:16px;left:16px;background:#25d366;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(37,211,102,.35);cursor:pointer;z-index:35;display:flex;align-items:center;gap:7px}
+.float-cart{position:fixed;bottom:16px;right:16px;background:var(--dark);color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;z-index:35;display:flex;align-items:center;gap:7px}
+
+/* Footer */
+.site-footer{background:#111827;color:#d1d5db;margin-top:36px;padding:30px 16px}
+.footer-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;font-size:13.5px}
+.footer-inner h4{color:#fff;font-size:15px;margin-bottom:8px}
+.footer-inner p{color:#9ca3af;line-height:1.6}
+.footer-bottom{max-width:1280px;margin:20px auto 0;padding-top:16px;border-top:1px solid #374151;font-size:12px;color:#6b7280;text-align:center}
+
+/* Modals */
+.modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.6);z-index:100;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:720px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.28);animation:pop .18s ease}
+.modal.wide{max-width:960px}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:5}
+.modal-head h2{font-size:18px;font-weight:900}
+.modal-close{border:0;background:#f3f4f6;width:34px;height:34px;border-radius:999px;font-size:18px;cursor:pointer;font-weight:700;color:#374151}
+.modal-close:hover{background:#e5e7eb}
+.modal-body{padding:20px}
+
+/* Forms inside modals */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-field{display:flex;flex-direction:column;gap:4px}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:12.5px;font-weight:700;color:#374151}
+.form-field input,.form-field select,.form-field textarea{padding:10px 12px;border:1px solid var(--border-strong);border-radius:9px;font-size:14px;background:#fff;color:var(--text)}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(229,57,53,.1)}
+.photo-drop{border:2px dashed #86efac;background:#f0fdf4;border-radius:12px;padding:14px;text-align:center}
+.photo-drop img{max-height:200px;max-width:100%;border-radius:10px;margin-top:10px;display:none;margin-left:auto;margin-right:auto}
+.btn-submit{width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:14px}
+.btn-submit:hover{background:var(--accent-dark)}
+.btn-submit.green{background:var(--green)}
+.btn-submit.dark{background:var(--dark)}
+
+/* Detail modal */
+.detail-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.detail-img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:#f3f4f6}
+.spec-table{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.spec-cell{background:var(--surface-alt);border:1px solid var(--border);border-radius:9px;padding:9px 11px}
+.spec-cell small{display:block;font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.spec-cell b{font-size:13.5px;color:var(--text)}
+.emi-box{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin:12px 0;font-size:13px}
+.emi-box strong{color:var(--accent);font-size:17px}
+
+/* Payment cards */
+.pay-opt{border:1.5px solid var(--border);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer;font-weight:700;font-size:14px}
+.pay-opt.active{border-color:var(--accent);background:var(--accent-soft)}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;gap:10px}
+.cart-rm{border:0;background:#fee2e2;color:var(--accent);padding:5px 10px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px}
+
+/* Admin Tabs & List */
+.admin-tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto}
+.atab{padding:10px 16px;font-size:13.5px;font-weight:800;color:var(--muted);border:0;background:transparent;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.atab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.arow{display:flex;gap:12px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:10px;background:#fff}
+.arow img{width:84px;height:56px;object-fit:cover;border-radius:8px;background:#f3f4f6;flex-shrink:0}
+.arow-info{flex:1;min-width:0}
+.arow-info b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow-info small{color:var(--muted);font-size:12px}
+.arow-btns{display:flex;gap:6px;flex-shrink:0}
+.abtn{border:1px solid var(--border-strong);background:#fff;padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer}
+.abtn.edit{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.abtn.del{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.toast{position:fixed;top:76px;right:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-lg);z-index:200;display:none}
+
+/* Responsive */
+@media (max-width:1024px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-inner{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr 1fr}
+}
+@media (max-width:820px){
+  .market-layout{grid-template-columns:1fr}
+  .sidebar{display:none;position:fixed;inset:0;z-index:90;border-radius:0;overflow-y:auto;top:0}
+  .sidebar.mobile-open{display:block}
+  .mobile-filter-btn{display:inline-flex;align-items:center;gap:5px}
+  .detail-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .offer-pill{display:none}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .header-inner{gap:10px}
+  .search-wrap{order:3;flex-basis:100%}
+  .hero h1{font-size:23px}
+  .hbtn span.lbl{display:none}
+  .footer-inner{grid-template-columns:1fr}
+  .arow{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbarText">EXCHANGE OFFER: Exchange your old bike/scooty &amp; get extra Rs.5,000 discount</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand" onclick="resetHome()">
+      <div class="brand-logo" id="logoBadge">MN</div>
+      <div>
+        <div class="brand-name" id="headerShopName">MN <span>BIKE HUB</span></div>
+        <div class="brand-loc">📍 <span id="headerCity">Gohpur, Assam</span></div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" type="text" placeholder="Search brand, model (e.g. Classic 350, Activa, Alto...)" oninput="applyFilters()">
+      <button onclick="applyFilters()">Search</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="hbtn green" onclick="openExchange()">🔄 <span class="lbl">Sell / Exchange</span></button>
+      <button class="hbtn" onclick="openCheckout()">🛒 <span class="lbl">Cart</span> <span class="badge-count" id="cartCountTop">0</span></button>
+      <button class="hbtn primary" onclick="openAdmin()">🔐 <span class="lbl">Admin</span></button>
+    </div>
+  </div>
+</header>
+
+<nav class="cat-nav">
+  <div class="cat-nav-inner">
+    <div class="cat-tabs" id="catTabs">
+      <div class="cat-tab active" data-cat="all" onclick="setCategory('all')">All Vehicles</div>
+      <div class="cat-tab" data-cat="bike" onclick="setCategory('bike')">Used Bikes</div>
+      <div class="cat-tab" data-cat="scooty" onclick="setCategory('scooty')">Used Scooters</div>
+      <div class="cat-tab" data-cat="car" onclick="setCategory('car')">Used Cars</div>
+    </div>
+    <div class="offer-pill" id="offerPill">New Year Bumper Offer</div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1 id="heroTitle">Buy &amp; Exchange Used Bikes, Scooters &amp; Cars</h1>
+      <p id="heroSub">Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value &amp; home delivery.</p>
+      <div class="hero-btns">
+        <button class="hero-cta red" onclick="document.getElementById('listingsSection').scrollIntoView({behavior:'smooth'})">Browse Inventory</button>
+        <button class="hero-cta outline" onclick="openExchange()">🔄 Exchange Old Vehicle</button>
+        <button class="hero-cta outline" onclick="openWhatsApp()">💬 WhatsApp Us</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <h3 id="offerTitle">New Year Bumper Offer</h3>
+      <p id="offerText">Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking</p>
+      <div class="trust-grid">
+        <div class="trust-item">✅ Quality Checked</div>
+        <div class="trust-item">🔄 Easy Exchange</div>
+        <div class="trust-item">🚚 Home Delivery</div>
+        <div class="trust-item">💯 Direct Deal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="container" id="listingsSection">
+  <div class="market-layout">
+    <aside class="sidebar" id="filterSidebar">
+      <div class="sidebar-head">
+        <h2>Filters</h2>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="clear-btn" onclick="clearFilters()">Clear All</button>
+          <button class="mobile-filter-btn" onclick="toggleMobileFilters()">Done</button>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Vehicle Type</label>
+        <div class="chip-grid" id="filterCatChips">
+          <button class="fchip active" data-val="all" onclick="setCategory('all')">All</button>
+          <button class="fchip" data-val="bike" onclick="setCategory('bike')">Bikes</button>
+          <button class="fchip" data-val="scooty" onclick="setCategory('scooty')">Scooters</button>
+          <button class="fchip" data-val="car" onclick="setCategory('car')">Cars</button>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Budget</label>
+        <select id="filterBudget" onchange="applyFilters()">
+          <option value="all">Any Budget</option>
+          <option value="0-50000">Under Rs.50,000</option>
+          <option value="50000-100000">Rs.50,000 – Rs.1,00,000</option>
+          <option value="100000-200000">Rs.1,00,000 – Rs.2,00,000</option>
+          <option value="200000-99999999">Above Rs.2,00,000</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Brand</label>
+        <select id="filterBrand" onchange="applyFilters()">
+          <option value="all">All Brands</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Model Year</label>
+        <select id="filterYear" onchange="applyFilters()">
+          <option value="all">Any Year</option>
+          <option value="2022+">2022 &amp; Newer</option>
+          <option value="2019-2021">2019 – 2021</option>
+          <option value="0-2018">2018 &amp; Older</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Fuel Type</label>
+        <select id="filterFuel" onchange="applyFilters()">
+          <option value="all">All Fuel Types</option>
+          <option value="Petrol">Petrol</option>
+          <option value="Diesel">Diesel</option>
+          <option value="Electric">Electric</option>
+          <option value="CNG">CNG</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label class="ftitle">Ownership</label>
+        <select id="filterOwner" onchange="applyFilters()">
+          <option value="all">Any Owner</option>
+          <option value="1st Owner">1st Owner</option>
+          <option value="2nd Owner">2nd Owner</option>
+          <option value="3rd Owner">3rd Owner</option>
+        </select>
+      </div>
+    </aside>
+
+    <section>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button class="mobile-filter-btn" onclick="toggleMobileFilters()">⚙️ Filters</button>
+          <div class="results-count" id="resultsCount">Loading vehicles...</div>
+        </div>
+        <div class="sort-wrap">
+          <label for="sortSelect">Sort:</label>
+          <select id="sortSelect" onchange="applyFilters()">
+            <option value="newest">Featured / Latest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="year-desc">Year: Newest First</option>
+            <option value="km-asc">KM Driven: Low to High</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productGrid" class="grid"></div>
+      <div id="emptyState" class="empty-state" style="display:none">
+        <h3>No matching vehicles found</h3>
+        <p>Try clearing filters or search with a different name.</p>
+        <button class="hbtn primary" style="margin-top:12px" onclick="clearFilters()">Reset Filters</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <h4 id="footerShopName">MN BIKE HUB</h4>
+      <p id="footerTagline">Trusted Pre-Owned Bikes, Scooters &amp; Cars in Gohpur, Assam.</p>
+      <p id="footerAddress" style="margin-top:8px">Dubia, Gohpur, Biswanath, Assam - 784178</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>📞 <a id="footerPhoneLink" href="tel:8135916637">8135916637</a></p>
+      <p style="margin-top:4px">💬 <a href="#" onclick="openWhatsApp();return false">Chat on WhatsApp</a></p>
+      <p style="margin-top:4px">💳 UPI: <span id="footerUpi">8011040016@ybl</span></p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <p><a href="#" onclick="setCategory('bike');return false">Used Bikes</a></p>
+      <p style="margin-top:4px"><a href="#" onclick="setCategory('scooty');return false">Used Scooters</a></p>
+      <p style="margin-top:4px"><a href="#" onclick="setCategory('car');return false">Used Cars</a></p>
+      <p style="margin-top:4px"><a href="#" onclick="openExchange();return false">Sell / Exchange Vehicle</a></p>
+      <p style="margin-top:4px"><a href="#" onclick="openAdmin();return false">Admin Login</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom" id="footerCopy">© 2027 MN BIKE HUB - Gohpur. All rights reserved.</div>
+</footer>
+
+<button class="float-wa" onclick="openWhatsApp()">💬 WhatsApp</button>
+<button class="float-cart" onclick="openCheckout()">🛒 Cart (<span id="cartCountFloat">0</span>)</button>
+<div class="toast" id="toast"></div>
+
+<!-- Vehicle Detail Modal -->
+<div class="modal-backdrop" id="detailModal" onclick="backdropClose(event,'detailModal')">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2 id="detailTitle">Vehicle Details</h2>
+      <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Checkout / Cart Modal -->
+<div class="modal-backdrop" id="checkoutModal" onclick="backdropClose(event,'checkoutModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Your Cart &amp; Booking</h2>
+      <button class="modal-close" onclick="closeModal('checkoutModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="cartItemsList"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;padding:10px 0;border-top:1px solid var(--border);margin-bottom:12px">
+        <span>Total</span><span id="cartTotal">Rs.0</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-field"><label>Full Name *</label><input id="cname" placeholder="Your full name"></div>
+        <div class="form-field"><label>Phone Number *</label><input id="cphone" placeholder="10-digit phone number"></div>
+        <div class="form-field full"><label>Delivery Address *</label><textarea id="caddr" rows="2" placeholder="Village / Town, Landmark"></textarea></div>
+        <div class="form-field"><label>Pin Code</label><input id="cpin" placeholder="784178"></div>
+        <div class="form-field"><label>City / District</label><input id="ccity" placeholder="Gohpur"></div>
+      </div>
+      <div style="margin-top:14px">
+        <label style="font-size:12.5px;font-weight:800;color:#374151">Payment Method</label>
+        <div class="pay-opt active" id="payCOD" onclick="setPay('COD')">Cash on Delivery (COD)</div>
+        <div class="pay-opt" id="payUPI" onclick="setPay('UPI Advance')">UPI Advance (<span id="payUpiId">8011040016@ybl</span>)</div>
+        <div id="upiBox" style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;font-size:13px">
+          <b>UPI ID:</b> <span id="upiText">8011040016@ybl</span><br>
+          <a id="upiLink" href="upi://pay?pa=8011040016@ybl&pn=MN%20BIKE%20HUB&cu=INR" style="color:var(--accent);font-weight:800">Open UPI App to Pay →</a>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="placeOrder()">Book / Order on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exchange Modal -->
+<div class="modal-backdrop" id="exchangeModal" onclick="backdropClose(event,'exchangeModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🔄 Sell / Exchange Your Old Vehicle</h2>
+      <button class="modal-close" onclick="closeModal('exchangeModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px">Upload a photo of your old bike/scooty/car to get the best exchange value and extra discount.</p>
+      <div class="form-grid">
+        <div class="form-field"><label>Your Name *</label><input id="exName" placeholder="Tumar Naam"></div>
+        <div class="form-field"><label>Phone Number *</label><input id="exPhone" placeholder="Phone Number"></div>
+        <div class="form-field"><label>Old Vehicle Name *</label><input id="exOldBike" placeholder="e.g. Honda Shine / Pulsar 150"></div>
+        <div class="form-field"><label>Model Year *</label><input id="exModel" placeholder="e.g. 2018"></div>
+        <div class="form-field"><label>Condition</label>
+          <select id="exCond"><option>Good Condition</option><option>Average Condition</option><option>Needs Repair</option></select>
+        </div>
+        <div class="form-field"><label>Vehicle You Want</label><input id="exWant" placeholder="e.g. Classic 350"></div>
+        <div class="form-field full">
+          <div class="photo-drop">
+            <label style="font-weight:800;color:var(--green);display:block;margin-bottom:6px">📸 Upload Old Vehicle Photo *</label>
+            <input type="file" id="exPhoto" accept="image/*" onchange="handlePhotoPick(this,'exPreview','exStatus','ex')">
+            <img id="exPreview" alt="Preview">
+            <div id="exStatus" style="font-size:12px;color:var(--muted);margin-top:6px">No photo selected</div>
+          </div>
+        </div>
+        <div class="form-field full"><label>Extra Note</label><textarea id="exMsg" rows="2" placeholder="KM driven, documents status, etc."></textarea></div>
+      </div>
+      <button class="btn-submit green" onclick="submitExchange()">Submit Exchange Request</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel Modal -->
+<div class="modal-backdrop" id="adminModal" onclick="backdropClose(event,'adminModal')">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>🔐 Admin Control Panel</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="adminLogoutBtn" class="abtn" style="display:none" onclick="adminLogout()">Logout</button>
+        <button class="modal-close" onclick="closeModal('adminModal')">×</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <!-- Login -->
+      <div id="adminLoginView" style="max-width:380px;margin:16px auto;text-align:center">
+        <h3 style="margin-bottom:6px">Sign in to manage your website</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Add, edit, or delete vehicles, change prices, banners &amp; contact info.</p>
+        <div class="form-field" style="text-align:left">
+          <label>Admin Password</label>
+          <input id="adminPassInput" type="password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()">
+        </div>
+        <button class="btn-submit dark" onclick="adminLogin()">Login</button>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="adminDashView" style="display:none">
+        <div class="admin-tabs">
+          <button class="atab active" data-tab="vehicles" onclick="switchAdminTab('vehicles')">Vehicles (<span id="adminVehCount">0</span>)</button>
+          <button class="atab" data-tab="settings" onclick="switchAdminTab('settings')">Site Text &amp; Contact</button>
+          <button class="atab" data-tab="exchanges" onclick="switchAdminTab('exchanges')">Exchange Requests</button>
+        </div>
+
+        <!-- Tab 1: Vehicles -->
+        <div id="tab-vehicles">
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h3 id="vehFormHeading" style="font-size:16px">➕ Add New Vehicle</h3>
+              <button class="abtn" id="cancelEditBtn" style="display:none" onclick="resetVehForm()">Cancel Edit</button>
+            </div>
+            <input type="hidden" id="editVehId">
+            <div class="form-grid">
+              <div class="form-field"><label>Vehicle Name *</label><input id="vName" placeholder="e.g. Royal Enfield Classic 350"></div>
+              <div class="form-field"><label>Brand</label><input id="vBrand" placeholder="e.g. Royal Enfield, Honda, Maruti"></div>
+              <div class="form-field"><label>Category</label>
+                <select id="vCat"><option value="bike">Bike</option><option value="scooty">Scooty</option><option value="car">Car</option></select>
+              </div>
+              <div class="form-field"><label>Model Year</label><input id="vYear" type="number" placeholder="e.g. 2019"></div>
+              <div class="form-field"><label>Selling Price (Rs.) *</label><input id="vPrice" type="number" placeholder="e.g. 85000"></div>
+              <div class="form-field"><label>Old / Market Price (Rs.)</label><input id="vOldP" type="number" placeholder="e.g. 95000"></div>
+              <div class="form-field"><label>KM Driven</label><input id="vKm" type="number" placeholder="e.g. 18000"></div>
+              <div class="form-field"><label>Fuel Type</label>
+                <select id="vFuel"><option>Petrol</option><option>Diesel</option><option>Electric</option><option>CNG</option></select>
+              </div>
+              <div class="form-field"><label>Transmission</label>
+                <select id="vTrans"><option>Manual</option><option>Automatic</option></select>
+              </div>
+              <div class="form-field"><label>Ownership</label>
+                <select id="vOwner"><option>1st Owner</option><option>2nd Owner</option><option>3rd Owner</option></select>
+              </div>
+              <div class="form-field"><label>Location</label><input id="vLoc" placeholder="Dubia, Gohpur"></div>
+              <div class="form-field"><label>Status</label>
+                <select id="vStatus"><option value="Available">Available</option><option value="Sold">Sold</option></select>
+              </div>
+              <div class="form-field full"><label>Details / Condition</label><textarea id="vDesc" rows="2" placeholder="Color, condition, RC/Insurance status..."></textarea></div>
+              <div class="form-field full"><label>Photo URL (optional — or upload photo below)</label><input id="vPhotoUrl" placeholder="https://example.com/photo.jpg" oninput="previewUrlPhoto()"></div>
+              <div class="form-field full">
+                <div class="photo-drop">
+                  <label style="font-weight:800;color:var(--green);display:block;margin-bottom:6px">📸 Upload Photo (Auto-compressed for fast loading)</label>
+                  <input type="file" id="vPhotoFile" accept="image/*" onchange="handlePhotoPick(this,'vPreview','vPhotoStatus','veh')">
+                  <img id="vPreview" alt="Vehicle Preview">
+                  <div id="vPhotoStatus" style="font-size:12px;color:var(--muted);margin-top:6px">Select image or paste URL above</div>
+                </div>
+              </div>
+              <div class="form-field full" style="flex-direction:row;align-items:center;gap:8px">
+                <input type="checkbox" id="vVerified" checked style="width:18px;height:18px">
+                <label for="vVerified" style="margin:0;cursor:pointer">Show "Verified" badge on listing</label>
+              </div>
+            </div>
+            <button class="btn-submit green" id="saveVehBtn" onclick="saveVehicle()">✅ Save Vehicle</button>
+          </div>
+
+          <h3 style="margin-top:20px;font-size:15px">Manage All Vehicles</h3>
+          <div id="adminVehList" class="admin-list"></div>
+        </div>
+
+        <!-- Tab 2: Site Settings -->
+        <div id="tab-settings" style="display:none">
+          <div class="form-grid">
+            <div class="form-field"><label>Shop Name</label><input id="sShopName"></div>
+            <div class="form-field"><label>City / Region</label><input id="sCity"></div>
+            <div class="form-field full"><label>Tagline</label><input id="sTagline"></div>
+            <div class="form-field full"><label>Full Shop Address</label><input id="sAddress"></div>
+            <div class="form-field"><label>Phone Number</label><input id="sPhone"></div>
+            <div class="form-field"><label>WhatsApp Number (with 91)</label><input id="sWhatsapp" placeholder="918135916637"></div>
+            <div class="form-field"><label>UPI ID</label><input id="sUpi"></div>
+            <div class="form-field"><label>New Admin Password (leave blank to keep)</label><input id="sNewPass" type="password" placeholder="Leave blank to keep current"></div>
+            <div class="form-field full"><label>Top Announcement Strip</label><input id="sTopbar"></div>
+            <div class="form-field full"><label>Hero Headline</label><input id="sHeroTitle"></div>
+            <div class="form-field full"><label>Hero Subtitle</label><textarea id="sHeroSub" rows="2"></textarea></div>
+            <div class="form-field"><label>Offer Banner Title</label><input id="sOfferTitle"></div>
+            <div class="form-field"><label>Offer Banner Text</label><input id="sOfferText"></div>
+          </div>
+          <button class="btn-submit" onclick="saveSettings()">Save Website Settings</button>
+        </div>
+
+        <!-- Tab 3: Exchange Requests -->
+        <div id="tab-exchanges" style="display:none">
+          <div id="adminExList" class="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let products = [];
+let site = {
+  shopName: "MN BIKE HUB",
+  tagline: "Trusted Pre-Owned Bikes, Scooters & Cars",
+  city: "Gohpur, Assam",
+  address: "Dubia, Gohpur, Biswanath, Assam - 784178",
+  phone: "8135916637",
+  whatsapp: "918135916637",
+  upi: "8011040016@ybl",
+  topbarText: "EXCHANGE OFFER: Exchange your old bike/scooty & get extra Rs.5,000 discount",
+  heroTitle: "Buy & Exchange Used Bikes, Scooters & Cars",
+  heroSub: "Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value & home delivery.",
+  offerTitle: "New Year Bumper Offer",
+  offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking"
+};
+let cart = [];
+let payMethod = "COD";
+let currentCat = "all";
+let adminPass = sessionStorage.getItem("mn_admin_pass") || "";
+let vehPhotoData = "";
+let exPhotoData = "";
+
+const FALLBACK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Crect fill='%23e5e7eb' width='640' height='400'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%236b7280' font-family='Arial' font-size='22'%3ENo Photo Available%3C/text%3E%3C/svg%3E";
+
+function esc(str){
+  return String(str == null ? "" : str)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function fmtPrice(n){
+  const num = Number(n) || 0;
+  return "Rs." + num.toLocaleString("en-IN");
+}
+
+function calcEmi(price, downPct = 0.2, months = 24, rateAnnual = 12){
+  const p = Math.max(0, (Number(price) || 0) * (1 - downPct));
+  const r = rateAnnual / 12 / 100;
+  if (p <= 0 || months <= 0) return 0;
+  return Math.round(p * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1));
+}
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+function openModal(id){ document.getElementById(id).classList.add("open"); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+function backdropClose(e, id){ if (e.target.id === id) closeModal(id); }
+
+function toggleMobileFilters(){
+  document.getElementById("filterSidebar").classList.toggle("mobile-open");
+}
+
+function applySiteSettings(){
+  document.title = site.shopName + " - Used Bikes, Scooters & Cars in " + site.city;
+  const parts = String(site.shopName || "MN BIKE HUB").split(" ");
+  const first = parts[0] || "MN";
+  const rest = parts.slice(1).join(" ");
+  document.getElementById("logoBadge").textContent = first.slice(0, 2).toUpperCase();
+  document.getElementById("headerShopName").innerHTML = esc(first) + (rest ? " <span>" + esc(rest) + "</span>" : "");
+  document.getElementById("headerCity").textContent = site.city || "";
+  document.getElementById("topbarText").textContent = site.topbarText || "";
+  document.getElementById("heroTitle").textContent = site.heroTitle || "";
+  document.getElementById("heroSub").textContent = site.heroSub || "";
+  document.getElementById("offerTitle").textContent = site.offerTitle || "";
+  document.getElementById("offerText").textContent = site.offerText || "";
+  document.getElementById("offerPill").textContent = site.offerTitle || "Special Offer";
+  document.getElementById("footerShopName").textContent = site.shopName || "";
+  document.getElementById("footerTagline").textContent = site.tagline || "";
+  document.getElementById("footerAddress").textContent = site.address || "";
+  const phoneLink = document.getElementById("footerPhoneLink");
+  phoneLink.textContent = site.phone || "";
+  phoneLink.href = "tel:" + (site.phone || "");
+  document.getElementById("footerUpi").textContent = site.upi || "";
+  document.getElementById("footerCopy").textContent = "© 2027 " + (site.shopName || "MN BIKE HUB") + " • " + (site.city || "") + ". All rights reserved.";
+  document.getElementById("payUpiId").textContent = site.upi || "";
+  document.getElementById("upiText").textContent = site.upi || "";
+  document.getElementById("upiLink").href = "upi://pay?pa=" + encodeURIComponent(site.upi || "") + "&pn=" + encodeURIComponent(site.shopName || "MN BIKE HUB") + "&cu=INR";
+}
+
+async function initData(){
+  try {
+    const [sRes, pRes] = await Promise.all([fetch("/api/settings"), fetch("/api/products")]);
+    if (sRes.ok) {
+      const s = await sRes.json();
+      site = { ...site, ...s };
+      applySiteSettings();
+    }
+    if (pRes.ok) {
+      products = await pRes.json();
+      populateBrandFilter();
+      applyFilters();
+      if (adminPass) renderAdminVehicles();
+    }
+  } catch (e) {
+    document.getElementById("resultsCount").textContent = "Failed to load inventory";
+  }
+}
+
+function populateBrandFilter(){
+  const sel = document.getElementById("filterBrand");
+  const cur = sel.value;
+  const brands = [...new Set(products.map(p => (p.brand || "").trim()).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="all">All Brands</option>' + brands.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join("");
+  if (brands.includes(cur)) sel.value = cur;
+}
+
+function setCategory(cat){
+  currentCat = cat;
+  document.querySelectorAll("#catTabs .cat-tab").forEach(el => el.classList.toggle("active", el.dataset.cat === cat));
+  document.querySelectorAll("#filterCatChips .fchip").forEach(el => el.classList.toggle("active", el.dataset.val === cat));
+  applyFilters();
+}
+
+function clearFilters(){
+  document.getElementById("searchInput").value = "";
+  document.getElementById("filterBudget").value = "all";
+  document.getElementById("filterBrand").value = "all";
+  document.getElementById("filterYear").value = "all";
+  document.getElementById("filterFuel").value = "all";
+  document.getElementById("filterOwner").value = "all";
+  document.getElementById("sortSelect").value = "newest";
+  setCategory("all");
+}
+
+function resetHome(){
+  clearFilters();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function applyFilters(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const budget = document.getElementById("filterBudget").value;
+  const brand = document.getElementById("filterBrand").value;
+  const yearF = document.getElementById("filterYear").value;
+  const fuel = document.getElementById("filterFuel").value;
+  const owner = document.getElementById("filterOwner").value;
+  const sort = document.getElementById("sortSelect").value;
+
+  let list = products.filter(p => {
+    if (currentCat !== "all" && p.cat !== currentCat) return false;
+    if (q) {
+      const hay = (p.name + " " + p.brand + " " + p.desc + " " + p.loc + " " + p.cat + " " + p.year).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (budget !== "all") {
+      const [min, max] = budget.split("-").map(Number);
+      if (p.price < min || p.price > max) return false;
+    }
+    if (brand !== "all" && (p.brand || "") !== brand) return false;
+    if (yearF !== "all") {
+      const y = Number(p.year) || 0;
+      if (yearF === "2022+" && y < 2022) return false;
+      if (yearF === "2019-2021" && (y < 2019 || y > 2021)) return false;
+      if (yearF === "0-2018" && (y === 0 || y > 2018)) return false;
+    }
+    if (fuel !== "all" && (p.fuel || "") !== fuel) return false;
+    if (owner !== "all" && (p.owner || "") !== owner) return false;
+    return true;
+  });
+
+  if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  else if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
+  else if (sort === "year-desc") list.sort((a, b) => (b.year || 0) - (a.year || 0));
+  else if (sort === "km-asc") list.sort((a, b) => (a.km || 0) - (b.km || 0));
+
+  renderGrid(list);
+}
+
+function renderGrid(list){
+  const grid = document.getElementById("productGrid");
+  const empty = document.getElementById("emptyState");
+  const count = document.getElementById("resultsCount");
+  const label = currentCat === "all" ? "Vehicles" : (currentCat === "bike" ? "Bikes" : currentCat === "scooty" ? "Scooters" : "Cars");
+  count.innerHTML = list.length + " Used " + label + "<span>in " + esc(site.city) + "</span>";
+
+  if (!list.length) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  grid.innerHTML = list.map(p => {
+    const off = p.oldP > p.price && p.price > 0 ? Math.round(((p.oldP - p.price) / p.oldP) * 100) : 0;
+    const isSold = p.status === "Sold";
+    const emi = calcEmi(p.price);
+    const title = (p.year ? p.year + " " : "") + p.name;
+    const img = p.photo || FALLBACK_IMG;
+    const specs = [];
+    if (p.km > 0) specs.push(p.km.toLocaleString("en-IN") + " km");
+    if (p.fuel) specs.push(p.fuel);
+    if (p.owner) specs.push(p.owner);
+    if (p.trans) specs.push(p.trans);
+
+    return '<article class="vcard">' +
+      '<div class="vimg-wrap" onclick="openDetail(\\'' + esc(p.id) + '\\')">' +
+        '<img src="' + esc(img) + '" alt="' + esc(title) + '" loading="lazy" onerror="this.src=FALLBACK_IMG">' +
+        '<div class="vbadges">' +
+          (isSold ? '<span class="vbadge sold">SOLD OUT</span>' : (p.verified ? '<span class="vbadge verified">✓ Verified</span>' : '')) +
+          (!isSold && off > 0 ? '<span class="vbadge off">' + off + '% OFF</span>' : '') +
+        '</div>' +
+        '<span class="vcat-pill">' + esc(p.cat) + '</span>' +
+      '</div>' +
+      '<div class="vbody">' +
+        '<div class="vtitle" onclick="openDetail(\\'' + esc(p.id) + '\\')">' + esc(title) + '</div>' +
+        '<div class="vsub">' + esc(p.desc || (p.brand ? p.brand + " • Well Maintained" : "Well Maintained")) + '</div>' +
+        '<div class="vspecs">' + specs.map(s => '<span class="vspec">' + esc(s) + '</span>').join("") + '</div>' +
+        '<div class="vprice-row">' +
+          '<div class="vprice">' + fmtPrice(p.price) + (p.oldP > p.price ? ' <s>' + fmtPrice(p.oldP) + '</s>' : '') + '</div>' +
+          (emi > 0 ? '<div class="vemi">EMI ~' + fmtPrice(emi) + '/mo</div>' : '') +
+        '</div>' +
+        '<div class="vloc">📍 ' + esc(p.loc || site.city) + '</div>' +
+        '<div class="vactions">' +
+          '<button class="vbtn" onclick="openDetail(\\'' + esc(p.id) + '\\')">View Details</button>' +
+          '<button class="vbtn buy" ' + (isSold ? 'disabled' : '') + ' onclick="buyNowById(\\'' + esc(p.id) + '\\')">' + (isSold ? 'Sold' : 'Book / Buy') + '</button>' +
+          '<button class="vbtn ex" onclick="openExchangeWith(\\'' + esc(p.name) + '\\')">🔄 Exchange With This</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join("");
+}
+
+function findProduct(id){ return products.find(p => String(p.id) === String(id)); }
+
+function openDetail(id){
+  const p = findProduct(id);
+  if (!p) return;
+  const title = (p.year ? p.year + " " : "") + p.name;
+  const off = p.oldP > p.price && p.price > 0 ? Math.round(((p.oldP - p.price) / p.oldP) * 100) : 0;
+  const isSold = p.status === "Sold";
+  document.getElementById("detailTitle").textContent = title;
+  document.getElementById("detailBody").innerHTML =
+    '<div class="detail-grid">' +
+      '<div>' +
+        '<img class="detail-img" src="' + esc(p.photo || FALLBACK_IMG) + '" alt="' + esc(title) + '" onerror="this.src=FALLBACK_IMG">' +
+        '<div style="margin-top:12px;font-size:14px;color:#374151;line-height:1.6"><b>Condition &amp; Notes:</b><br>' + esc(p.desc || "Well maintained vehicle, inspect and test ride available at our showroom.") + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">' +
+          '<span style="font-size:28px;font-weight:900">' + fmtPrice(p.price) + '</span>' +
+          (p.oldP > p.price ? '<s style="color:var(--muted);font-size:15px">' + fmtPrice(p.oldP) + '</s>' : '') +
+          (off > 0 ? '<span class="vbadge off">' + off + '% OFF</span>' : '') +
+        '</div>' +
+        '<div class="emi-box">' +
+          'Estimated EMI: <strong id="emiVal">' + fmtPrice(calcEmi(p.price)) + '/month</strong><br>' +
+          '<div style="margin-top:6px;display:flex;align-items:center;gap:8px">' +
+            '<span style="font-size:12px">Tenure:</span>' +
+            '<select id="emiMonths" onchange="updateDetailEmi(' + p.price + ')" style="padding:4px 8px;border:1px solid #fca5a5;border-radius:6px">' +
+              '<option value="12">12 Months</option><option value="24" selected>24 Months</option><option value="36">36 Months</option>' +
+            '</select>' +
+            '<span style="font-size:11px;color:var(--muted)">(20% down payment approx.)</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="spec-table">' +
+          '<div class="spec-cell"><small>Brand</small><b>' + esc(p.brand || "-") + '</b></div>' +
+          '<div class="spec-cell"><small>Model Year</small><b>' + esc(p.year || "-") + '</b></div>' +
+          '<div class="spec-cell"><small>KM Driven</small><b>' + (p.km > 0 ? p.km.toLocaleString("en-IN") + " km" : "-") + '</b></div>' +
+          '<div class="spec-cell"><small>Fuel Type</small><b>' + esc(p.fuel || "-") + '</b></div>' +
+          '<div class="spec-cell"><small>Transmission</small><b>' + esc(p.trans || "-") + '</b></div>' +
+          '<div class="spec-cell"><small>Ownership</small><b>' + esc(p.owner || "-") + '</b></div>' +
+          '<div class="spec-cell"><small>Location</small><b>' + esc(p.loc || site.city) + '</b></div>' +
+          '<div class="spec-cell"><small>Status</small><b>' + esc(p.status || "Available") + '</b></div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button class="vbtn" ' + (isSold ? 'disabled' : '') + ' onclick="addCartById(\\'' + esc(p.id) + '\\')">+ Add to Cart</button>' +
+          '<button class="vbtn buy" ' + (isSold ? 'disabled' : '') + ' onclick="closeModal(\\'detailModal\\');buyNowById(\\'' + esc(p.id) + '\\')">' + (isSold ? 'Sold Out' : 'Buy Now') + '</button>' +
+          '<button class="vbtn ex" onclick="closeModal(\\'detailModal\\');openExchangeWith(\\'' + esc(p.name) + '\\')">🔄 Exchange With This Vehicle</button>' +
+          '<button class="vbtn" style="grid-column:1/-1;background:#25d366;color:#fff;border-color:#25d366" onclick="waVehicle(\\'' + esc(title) + '\\',' + p.price + ')">💬 Ask on WhatsApp</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  openModal("detailModal");
+}
+
+function updateDetailEmi(price){
+  const m = Number(document.getElementById("emiMonths").value) || 24;
+  document.getElementById("emiVal").textContent = fmtPrice(calcEmi(price, 0.2, m)) + "/month";
+}
+
+function updateCartBadges(){
+  document.getElementById("cartCountTop").textContent = cart.length;
+  document.getElementById("cartCountFloat").textContent = cart.length;
+}
+
+function addCartById(id){
+  const p = findProduct(id);
+  if (!p) return;
+  cart.push({ id: p.id, name: (p.year ? p.year + " " : "") + p.name, price: p.price });
+  updateCartBadges();
+  showToast(p.name + " added to cart!");
+}
+
+function buyNowById(id){
+  const p = findProduct(id);
+  if (!p) return;
+  cart = [{ id: p.id, name: (p.year ? p.year + " " : "") + p.name, price: p.price }];
+  updateCartBadges();
+  openCheckout();
+}
+
+function removeCartItem(idx){
+  cart.splice(idx, 1);
+  updateCartBadges();
+  renderCart();
+}
+
+function renderCart(){
+  const box = document.getElementById("cartItemsList");
+  if (!cart.length) {
+    box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Your cart is empty. Add a vehicle first.</div>';
+    document.getElementById("cartTotal").textContent = "Rs.0";
+    return;
+  }
+  let total = 0;
+  box.innerHTML = cart.map((c, i) => {
+    total += Number(c.price) || 0;
+    return '<div class="cart-item"><div><b>' + esc(c.name) + '</b><br><small style="color:var(--muted)">' + fmtPrice(c.price) + '</small></div><button class="cart-rm" onclick="removeCartItem(' + i + ')">Remove</button></div>';
+  }).join("");
+  document.getElementById("cartTotal").textContent = fmtPrice(total);
+}
+
+function openCheckout(){
+  renderCart();
+  openModal("checkoutModal");
+}
+
+function setPay(v){
+  payMethod = v;
+  document.getElementById("payCOD").classList.toggle("active", v === "COD");
+  document.getElementById("payUPI").classList.toggle("active", v === "UPI Advance");
+  document.getElementById("upiBox").style.display = v === "UPI Advance" ? "block" : "none";
+}
+
+function placeOrder(){
+  if (!cart.length) { showToast("Add a vehicle first!"); return; }
+  const n = document.getElementById("cname").value.trim();
+  const ph = document.getElementById("cphone").value.trim();
+  const ad = document.getElementById("caddr").value.trim();
+  const pin = document.getElementById("cpin").value.trim();
+  const city = document.getElementById("ccity").value.trim();
+  if (!n || !ph || !ad) { alert("Please enter Name, Phone & Address."); return; }
+  const total = cart.reduce((s, c) => s + (Number(c.price) || 0), 0);
+  const msg = "NEW BOOKING - " + site.shopName + "\\n" +
+    "Vehicle: " + cart.map(c => c.name + " (" + fmtPrice(c.price) + ")").join(", ") + "\\n" +
+    "Total: " + fmtPrice(total) + "\\n" +
+    "Name: " + n + "\\nPhone: " + ph + "\\nAddress: " + ad +
+    (pin ? "\\nPin: " + pin : "") + (city ? "\\nCity: " + city : "") +
+    "\\nPayment: " + payMethod;
+  window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+  closeModal("checkoutModal");
+  showToast("Order opened on WhatsApp!");
+}
+
+function openWhatsApp(){
+  window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent("Hi " + site.shopName + ", I want details about used vehicles."), "_blank");
+}
+
+function waVehicle(title, price){
+  const msg = "Hi " + site.shopName + ", I am interested in: " + title + " (" + fmtPrice(price) + "). Is it available?";
+  window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+/* Photo compression helper (keeps KV fast & small) */
+function compressImage(file, maxW = 900, quality = 0.72){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = e => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handlePhotoPick(input, previewId, statusId, target){
+  const f = input.files[0];
+  if (!f) return;
+  const st = document.getElementById(statusId);
+  st.textContent = "Compressing photo...";
+  try {
+    const dataUrl = await compressImage(f, 900, 0.72);
+    const kb = Math.round((dataUrl.length * 0.75) / 1024);
+    if (target === "veh") vehPhotoData = dataUrl;
+    else exPhotoData = dataUrl;
+    const img = document.getElementById(previewId);
+    img.src = dataUrl;
+    img.style.display = "block";
+    st.textContent = "✅ Photo ready (" + kb + " KB)";
+  } catch (err) {
+    st.textContent = "Could not process image.";
+  }
+}
+
+function previewUrlPhoto(){
+  const url = document.getElementById("vPhotoUrl").value.trim();
+  const img = document.getElementById("vPreview");
+  const st = document.getElementById("vPhotoStatus");
+  if (url && /^https?:\\/\\//i.test(url)) {
+    vehPhotoData = "";
+    img.src = url;
+    img.style.display = "block";
+    st.textContent = "Using photo URL";
+  }
+}
+
+/* Exchange */
+function openExchange(){ openModal("exchangeModal"); }
+function openExchangeWith(name){
+  document.getElementById("exWant").value = name || "";
+  openModal("exchangeModal");
+}
+
+async function submitExchange(){
+  const name = document.getElementById("exName").value.trim();
+  const phone = document.getElementById("exPhone").value.trim();
+  const oldBike = document.getElementById("exOldBike").value.trim();
+  const model = document.getElementById("exModel").value.trim();
+  const cond = document.getElementById("exCond").value;
+  const want = document.getElementById("exWant").value.trim();
+  const msg2 = document.getElementById("exMsg").value.trim();
+  if (!name || !phone || !oldBike) { alert("Please enter Name, Phone & Old Vehicle Name."); return; }
+  if (!exPhotoData) { alert("Please upload a photo of your old vehicle."); return; }
+  try {
+    const res = await fetch("/api/exchange", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: String(Date.now()), name, phone, oldBike, model, cond, want, msg: msg2, photo: exPhotoData, date: new Date().toLocaleString("en-IN") })
+    });
+    if (!res.ok) throw new Error("Failed");
+    const waMsg = "NEW EXCHANGE REQUEST\\nName: " + name + "\\nPhone: " + phone + "\\nOld Vehicle: " + oldBike + " " + model + "\\nCondition: " + cond + (want ? "\\nWants: " + want : "") + (msg2 ? "\\nNote: " + msg2 : "");
+    window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent(waMsg), "_blank");
+    closeModal("exchangeModal");
+    showToast("Exchange request submitted!");
+  } catch (e) {
+    alert("Could not save exchange request. Please try again.");
+  }
+}
+
+/* Admin Panel */
+function openAdmin(){
+  openModal("adminModal");
+  if (adminPass) {
+    showAdminDash();
+  } else {
+    document.getElementById("adminLoginView").style.display = "block";
+    document.getElementById("adminDashView").style.display = "none";
+    document.getElementById("adminLogoutBtn").style.display = "none";
+  }
+}
+
+async function adminLogin(){
+  const pass = document.getElementById("adminPassInput").value;
+  if (!pass) { alert("Enter password"); return; }
+  try {
+    const res = await fetch("/api/auth", {
+      method: "POST",
+      headers: { "X-Admin-Password": pass }
+    });
+    if (!res.ok) { alert("Wrong password!"); return; }
+    adminPass = pass;
+    sessionStorage.setItem("mn_admin_pass", pass);
+    document.getElementById("adminPassInput").value = "";
+    showAdminDash();
+    showToast("Admin login successful!");
+  } catch (e) {
+    alert("Login failed. Try again.");
+  }
+}
+
+function adminLogout(){
+  adminPass = "";
+  sessionStorage.removeItem("mn_admin_pass");
+  document.getElementById("adminLoginView").style.display = "block";
+  document.getElementById("adminDashView").style.display = "none";
+  document.getElementById("adminLogoutBtn").style.display = "none";
+}
+
+function showAdminDash(){
+  document.getElementById("adminLoginView").style.display = "none";
+  document.getElementById("adminDashView").style.display = "block";
+  document.getElementById("adminLogoutBtn").style.display = "inline-block";
+  fillSettingsForm();
+  renderAdminVehicles();
+  loadAdminExchanges();
+}
+
+function switchAdminTab(tab){
+  document.querySelectorAll(".atab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("tab-vehicles").style.display = tab === "vehicles" ? "block" : "none";
+  document.getElementById("tab-settings").style.display = tab === "settings" ? "block" : "none";
+  document.getElementById("tab-exchanges").style.display = tab === "exchanges" ? "block" : "none";
+  if (tab === "exchanges") loadAdminExchanges();
+}
+
+function renderAdminVehicles(){
+  document.getElementById("adminVehCount").textContent = products.length;
+  const box = document.getElementById("adminVehList");
+  if (!products.length) {
+    box.innerHTML = '<div style="color:var(--muted);padding:12px">No vehicles yet. Add your first vehicle above!</div>';
+    return;
+  }
+  box.innerHTML = products.map(p =>
+    '<div class="arow">' +
+      '<img src="' + esc(p.photo || FALLBACK_IMG) + '" alt="" onerror="this.src=FALLBACK_IMG">' +
+      '<div class="arow-info">' +
+        '<b>' + esc((p.year ? p.year + " " : "") + p.name) + '</b>' +
+        '<small>' + fmtPrice(p.price) + ' • ' + esc(p.cat) + ' • ' + esc(p.status || "Available") + (p.km ? ' • ' + p.km.toLocaleString("en-IN") + ' km' : '') + '</small>' +
+      '</div>' +
+      '<div class="arow-btns">' +
+        '<button class="abtn edit" onclick="editVehicle(\\'' + esc(p.id) + '\\')">Edit</button>' +
+        '<button class="abtn del" onclick="deleteVehicle(\\'' + esc(p.id) + '\\')">Delete</button>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+function resetVehForm(){
+  document.getElementById("editVehId").value = "";
+  document.getElementById("vehFormHeading").textContent = "➕ Add New Vehicle";
+  document.getElementById("saveVehBtn").textContent = "✅ Save Vehicle";
+  document.getElementById("cancelEditBtn").style.display = "none";
+  ["vName","vBrand","vYear","vPrice","vOldP","vKm","vLoc","vDesc","vPhotoUrl"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("vCat").value = "bike";
+  document.getElementById("vFuel").value = "Petrol";
+  document.getElementById("vTrans").value = "Manual";
+  document.getElementById("vOwner").value = "1st Owner";
+  document.getElementById("vStatus").value = "Available";
+  document.getElementById("vVerified").checked = true;
+  document.getElementById("vPhotoFile").value = "";
+  document.getElementById("vPreview").style.display = "none";
+  document.getElementById("vPhotoStatus").textContent = "Select image or paste URL above";
+  vehPhotoData = "";
+}
+
+function editVehicle(id){
+  const p = findProduct(id);
+  if (!p) return;
+  document.getElementById("editVehId").value = p.id;
+  document.getElementById("vehFormHeading").textContent = "✏️ Edit Vehicle: " + p.name;
+  document.getElementById("saveVehBtn").textContent = "💾 Update Vehicle";
+  document.getElementById("cancelEditBtn").style.display = "inline-block";
+  document.getElementById("vName").value = p.name || "";
+  document.getElementById("vBrand").value = p.brand || "";
+  document.getElementById("vCat").value = p.cat || "bike";
+  document.getElementById("vYear").value = p.year || "";
+  document.getElementById("vPrice").value = p.price || "";
+  document.getElementById("vOldP").value = p.oldP || "";
+  document.getElementById("vKm").value = p.km || "";
+  document.getElementById("vFuel").value = p.fuel || "Petrol";
+  document.getElementById("vTrans").value = p.trans || "Manual";
+  document.getElementById("vOwner").value = p.owner || "1st Owner";
+  document.getElementById("vLoc").value = p.loc || site.city;
+  document.getElementById("vStatus").value = p.status || "Available";
+  document.getElementById("vDesc").value = p.desc || "";
+  document.getElementById("vVerified").checked = p.verified !== false;
+  document.getElementById("vPhotoFile").value = "";
+  if (p.photo && p.photo.startsWith("data:")) {
+    vehPhotoData = p.photo;
+    document.getElementById("vPhotoUrl").value = "";
+    document.getElementById("vPreview").src = p.photo;
+    document.getElementById("vPreview").style.display = "block";
+    document.getElementById("vPhotoStatus").textContent = "Keeping current uploaded photo";
+  } else {
+    vehPhotoData = "";
+    document.getElementById("vPhotoUrl").value = p.photo || "";
+    if (p.photo) {
+      document.getElementById("vPreview").src = p.photo;
+      document.getElementById("vPreview").style.display = "block";
+      document.getElementById("vPhotoStatus").textContent = "Using current photo URL";
+    } else {
+      document.getElementById("vPreview").style.display = "none";
+      document.getElementById("vPhotoStatus").textContent = "No photo set";
+    }
+  }
+  document.getElementById("adminModal").querySelector(".modal").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function saveVehicle(){
+  const id = document.getElementById("editVehId").value;
+  const name = document.getElementById("vName").value.trim();
+  const price = Number(document.getElementById("vPrice").value) || 0;
+  const urlPhoto = document.getElementById("vPhotoUrl").value.trim();
+  const photo = vehPhotoData || urlPhoto;
+  if (!name || !price) { alert("Please enter Vehicle Name and Selling Price."); return; }
+
+  const payload = {
+    id: id || String(Date.now()),
+    name,
+    brand: document.getElementById("vBrand").value.trim(),
+    cat: document.getElementById("vCat").value,
+    year: Number(document.getElementById("vYear").value) || 0,
+    price,
+    oldP: Number(document.getElementById("vOldP").value) || 0,
+    km: Number(document.getElementById("vKm").value) || 0,
+    fuel: document.getElementById("vFuel").value,
+    trans: document.getElementById("vTrans").value,
+    owner: document.getElementById("vOwner").value,
+    loc: document.getElementById("vLoc").value.trim() || site.city,
+    status: document.getElementById("vStatus").value,
+    desc: document.getElementById("vDesc").value.trim(),
+    verified: document.getElementById("vVerified").checked,
+    photo
+  };
+
+  const btn = document.getElementById("saveVehBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+  try {
+    const res = await fetch("/api/products", {
+      method: id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 401) { adminLogout(); alert("Session expired. Login again."); return; }
+    if (!res.ok) throw new Error("Save failed");
+    await initData();
+    resetVehForm();
+    showToast(id ? "Vehicle updated!" : "Vehicle added!");
+  } catch (e) {
+    alert("Could not save vehicle.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = document.getElementById("editVehId").value ? "💾 Update Vehicle" : "✅ Save Vehicle";
+  }
+}
+
+async function deleteVehicle(id){
+  if (!confirm("Delete this vehicle permanently?")) return;
+  try {
+    const res = await fetch("/api/products", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+      body: JSON.stringify({ id })
+    });
+    if (res.status === 401) { adminLogout(); return; }
+    if (!res.ok) throw new Error("Delete failed");
+    await initData();
+    showToast("Vehicle deleted.");
+  } catch (e) {
+    alert("Failed to delete vehicle.");
+  }
+}
+
+function fillSettingsForm(){
+  document.getElementById("sShopName").value = site.shopName || "";
+  document.getElementById("sCity").value = site.city || "";
+  document.getElementById("sTagline").value = site.tagline || "";
+  document.getElementById("sAddress").value = site.address || "";
+  document.getElementById("sPhone").value = site.phone || "";
+  document.getElementById("sWhatsapp").value = site.whatsapp || "";
+  document.getElementById("sUpi").value = site.upi || "";
+  document.getElementById("sTopbar").value = site.topbarText || "";
+  document.getElementById("sHeroTitle").value = site.heroTitle || "";
+  document.getElementById("sHeroSub").value = site.heroSub || "";
+  document.getElementById("sOfferTitle").value = site.offerTitle || "";
+  document.getElementById("sOfferText").value = site.offerText || "";
+  document.getElementById("sNewPass").value = "";
+}
+
+async function saveSettings(){
+  const newPass = document.getElementById("sNewPass").value.trim();
+  const payload = {
+    shopName: document.getElementById("sShopName").value.trim(),
+    city: document.getElementById("sCity").value.trim(),
+    tagline: document.getElementById("sTagline").value.trim(),
+    address: document.getElementById("sAddress").value.trim(),
+    phone: document.getElementById("sPhone").value.trim(),
+    whatsapp: document.getElementById("sWhatsapp").value.trim(),
+    upi: document.getElementById("sUpi").value.trim(),
+    topbarText: document.getElementById("sTopbar").value.trim(),
+    heroTitle: document.getElementById("sHeroTitle").value.trim(),
+    heroSub: document.getElementById("sHeroSub").value.trim(),
+    offerTitle: document.getElementById("sOfferTitle").value.trim(),
+    offerText: document.getElementById("sOfferText").value.trim()
+  };
+  if (newPass) payload.adminPass = newPass;
+
+  try {
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+      body: JSON.stringify(payload)
+    });
+    if (res.status === 401) { adminLogout(); return; }
+    if (!res.ok) throw new Error("Failed");
+    if (newPass) {
+      adminPass = newPass;
+      sessionStorage.setItem("mn_admin_pass", newPass);
+    }
+    const data = await res.json();
+    site = { ...site, ...(data.settings || payload) };
+    applySiteSettings();
+    document.getElementById("sNewPass").value = "";
+    showToast("Website settings saved!");
+  } catch (e) {
+    alert("Failed to save settings.");
+  }
+}
+
+async function loadAdminExchanges(){
+  const box = document.getElementById("adminExList");
+  box.innerHTML = '<div style="color:var(--muted);padding:12px">Loading exchange requests...</div>';
+  try {
+    const res = await fetch("/api/exchange", { headers: { "X-Admin-Password": adminPass } });
+    if (res.status === 401) { adminLogout(); return; }
+    const list = await res.json();
+    if (!list.length) {
+      box.innerHTML = '<div style="color:var(--muted);padding:12px">No exchange requests yet.</div>';
+      return;
+    }
+    box.innerHTML = list.map(e =>
+      '<div class="arow" style="align-items:flex-start">' +
+        '<img src="' + esc(e.photo || FALLBACK_IMG) + '" alt="" style="width:110px;height:80px">' +
+        '<div class="arow-info">' +
+          '<b>' + esc(e.name) + ' • ' + esc(e.phone) + '</b>' +
+          '<small>Old: ' + esc(e.oldBike) + ' (' + esc(e.model) + ') • ' + esc(e.cond) + '</small><br>' +
+          (e.want ? '<small>Wants: ' + esc(e.want) + '</small><br>' : '') +
+          (e.msg ? '<small>Note: ' + esc(e.msg) + '</small><br>' : '') +
+          '<small>' + esc(e.date || "") + '</small>' +
+        '</div>' +
+        '<div class="arow-btns" style="flex-direction:column">' +
+          '<a class="abtn edit" href="https://wa.me/' + esc(String(e.phone || "").replace(/\\D/g,"").length === 10 ? "91" + String(e.phone).replace(/\\D/g,"") : String(e.phone || "").replace(/\\D/g,"")) + '" target="_blank">WhatsApp</a>' +
+          (e.id ? '<button class="abtn del" onclick="deleteExchange(\\'' + esc(e.id) + '\\')">Delete</button>' : '') +
+        '</div>' +
+      '</div>'
+    ).join("");
+  } catch (e) {
+    box.innerHTML = '<div style="color:var(--accent);padding:12px">Failed to load exchange requests.</div>';
+  }
+}
+
+async function deleteExchange(id){
+  if (!confirm("Delete this exchange request?")) return;
+  const res = await fetch("/api/exchange", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ id })
+  });
+  if (res.ok) { loadAdminExchanges(); showToast("Exchange request deleted."); }
+}
+
+initData();
+</script>
+</body>
+</html>`;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    try {
+      // Auth check
+      if (url.pathname === "/api/auth" && request.method === "POST") {
+        const ok = await isAuthorized(request, env);
+        return ok ? jsonResponse({ ok: true }) : jsonResponse({ error: "Unauthorized" }, 401);
+      }
+
+      // Public Settings
+      if (url.pathname === "/api/settings" && request.method === "GET") {
+        const s = await getSettings(env);
+        return jsonResponse(publicSettings(s));
+      }
+
+      // Update Settings (admin)
+      if (url.pathname === "/api/settings" && request.method === "PUT") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const body = await request.json();
+        const current = await getSettings(env);
+        const allowed = [
+          "shopName", "tagline", "city", "address", "phone", "whatsapp", "upi",
+          "topbarText", "heroTitle", "heroSub", "offerTitle", "offerText"
+        ];
+        const next = { ...current };
+        for (const k of allowed) {
+          if (typeof body[k] === "string") next[k] = body[k].trim();
+        }
+        if (typeof body.adminPass === "string" && body.adminPass.trim().length >= 3) {
+          next.adminPass = body.adminPass.trim();
+        }
+        await env.MN_KV.put("settings", JSON.stringify(next));
+        return jsonResponse({ ok: true, settings: publicSettings(next) });
+      }
+
+      // Products GET
+      if (url.pathname === "/api/products" && request.method === "GET") {
+        const list = (await env.MN_KV.get("products", "json")) || [];
+        return jsonResponse(Array.isArray(list) ? list.map(normalizeProduct) : []);
+      }
+
+      // Products POST (create, admin)
+      if (url.pathname === "/api/products" && request.method === "POST") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const raw = await request.json();
+        const item = normalizeProduct({ ...raw, id: raw.id || String(Date.now()) });
+        if (!item.name || !item.price) return jsonResponse({ error: "Name and price are required" }, 400);
+        const list = (await env.MN_KV.get("products", "json")) || [];
+        list.unshift(item);
+        await env.MN_KV.put("products", JSON.stringify(list));
+        return jsonResponse({ ok: true, item });
+      }
+
+      // Products PUT (edit, admin)
+      if (url.pathname === "/api/products" && request.method === "PUT") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const raw = await request.json();
+        const item = normalizeProduct(raw);
+        if (!item.id || !item.name || !item.price) return jsonResponse({ error: "Invalid product data" }, 400);
+        const list = (await env.MN_KV.get("products", "json")) || [];
+        const idx = list.findIndex(p => String(p.id) === String(item.id));
+        if (idx === -1) return jsonResponse({ error: "Product not found" }, 404);
+        list[idx] = item;
+        await env.MN_KV.put("products", JSON.stringify(list));
+        return jsonResponse({ ok: true, item });
+      }
+
+      // Products DELETE (admin)
+      if (url.pathname === "/api/products" && request.method === "DELETE") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const { id } = await request.json();
+        let list = (await env.MN_KV.get("products", "json")) || [];
+        list = list.filter(p => String(p.id) !== String(id));
+        await env.MN_KV.put("products", JSON.stringify(list));
+        return jsonResponse({ ok: true });
+      }
+
+      // Exchange POST (public customer submission)
+      if (url.pathname === "/api/exchange" && request.method === "POST") {
+        const d = await request.json();
+        const list = (await env.MN_KV.get("exchanges", "json")) || [];
+        list.unshift({
+          id: String(d.id || Date.now()),
+          name: String(d.name || "").trim(),
+          phone: String(d.phone || "").trim(),
+          oldBike: String(d.oldBike || "").trim(),
+          model: String(d.model || "").trim(),
+          cond: String(d.cond || "Good Condition").trim(),
+          want: String(d.want || "").trim(),
+          msg: String(d.msg || "").trim(),
+          photo: String(d.photo || ""),
+          date: String(d.date || new Date().toLocaleString("en-IN"))
+        });
+        await env.MN_KV.put("exchanges", JSON.stringify(list));
+        return jsonResponse({ ok: true });
+      }
+
+      // Exchange GET (admin)
+      if (url.pathname === "/api/exchange" && request.method === "GET") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const list = (await env.MN_KV.get("exchanges", "json")) || [];
+        return jsonResponse(list);
+      }
+
+      // Exchange DELETE (admin)
+      if (url.pathname === "/api/exchange" && request.method === "DELETE") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const { id } = await request.json();
+        let list = (await env.MN_KV.get("exchanges", "json")) || [];
+        list = list.filter(e => String(e.id) !== String(id));
+        await env.MN_KV.put("exchanges", JSON.stringify(list));
+        return jsonResponse({ ok: true });
+      }
+
+      // Serve UI
+      return new Response(APP_HTML, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store"
+        }
+      });
+    } catch (err) {
+      console.error(JSON.stringify({ level: "error", path: url.pathname, message: err.message }));
+      return jsonResponse({ error: "Internal server error" }, 500);
+    }
+  }
+};

@@ -1,0 +1,25 @@
+{
+  "name": "nmbikehub",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-28",
+  "kv_namespaces": [
+    {
+      "binding": "MN_KV",
+      "id": "a2538b81a62c49c085a8fb08bd41f28d"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true,
+      "head_sampling_rate": 1
+    }
+  }
+}
