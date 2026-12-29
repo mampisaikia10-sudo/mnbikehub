@@ -294,6 +294,9 @@ a{color:inherit;text-decoration:none}
 .footer-inner h4{color:#fff;font-size:15px;margin-bottom:8px}
 .footer-inner p{color:#9ca3af;line-height:1.6}
 .footer-bottom{max-width:1280px;margin:22px auto 0;padding-top:18px;border-top:1px solid #2d3748;font-size:12.5px;color:#9ca3af;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.5}
+.footer-trust-line{max-width:1280px;margin:20px auto 0;padding:12px 16px 0;text-align:center;font-size:14px;font-weight:600;color:#e5e7eb;letter-spacing:.25px;line-height:1.6}
+.footer-trust-line .trust-star{color:#fbbf24;font-size:15px;margin-right:3px;text-shadow:0 0 8px rgba(251,191,36,.45)}
+.footer-trust-line .trust-sep{color:#6b7280;margin:0 8px}
 .footer-copy-main{color:#cbd5e1;font-weight:500;letter-spacing:.2px}
 .footer-copy-main strong{color:#ffffff;font-weight:800;letter-spacing:.3px}
 .footer-copy-sub{font-size:11.5px;color:#94a3b8;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -712,19 +715,6 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
   </div>
 </main>
 
-<section class="reviews-section" id="reviewsSection">
-  <div class="reviews-head">
-    <h2>⭐ Customer Reviews <span class="rev-avg" id="revAvg" style="display:none"></span></h2>
-    <button class="hbtn primary" type="button" onclick="openReviewModal()">✍️ Write a Review</button>
-  </div>
-  <div id="reviewsGrid" class="reviews-grid"></div>
-  <div id="reviewsEmpty" class="empty-state" style="padding:28px 18px;display:none">
-    <h3>Verified Buyer Reviews</h3>
-    <p>Only customers who have purchased a vehicle from MN BIKE HUB can submit a review.</p>
-    <button class="hbtn primary" style="margin-top:12px" type="button" onclick="openReviewModal()">✍️ Write a Review</button>
-  </div>
-</section>
-
 <footer class="site-footer">
   <div class="footer-inner">
     <div>
@@ -746,6 +736,7 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
       <p style="margin-top:4px"><a href="#" onclick="openAdmin();return false">Admin Login</a></p>
     </div>
   </div>
+  <div class="footer-trust-line"><span class="trust-star">★</span> 4.9 Rating <span class="trust-sep">|</span> Since 2021 - 5000+ Happy Customers <span class="trust-sep">|</span> MN BIKE HUB, Gohpur</div>
   <div class="footer-bottom">
     <div class="footer-copy-main" id="footerCopy">Copyright &copy; 2021 <strong>MN BIKE HUB</strong> &bull; Gohpur, Assam. All Rights Reserved.</div>
     <div class="footer-copy-sub"><span>Trusted Pre-Owned Bikes, Scooters &amp; Cars</span><span class="footer-since">Since 2021</span></div>
