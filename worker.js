@@ -3,8 +3,9 @@ const DEFAULT_SETTINGS = {
   tagline: "Trusted Pre-Owned Bikes, Scooters & Cars",
   city: "Gohpur, Assam",
   address: "Dubia, Gohpur, Biswanath, Assam - 784178",
-  phone: "8135916637",
-  whatsapp: "918135916637",
+  phone: "8876819857",
+  whatsapp: "918876819857",
+  email: "gjitu19@gmail.com",
   upi: "8011040016@ybl",
   topbarText: "EXCHANGE OFFER: Exchange your old bike/scooty & get extra Rs.5,000 discount • Home Delivery Across Assam",
   heroTitle: "Buy & Exchange Used Bikes, Scooters & Cars",
@@ -41,11 +42,17 @@ async function safeEqual(a, b) {
 
 async function getSettings(env) {
   const saved = (await env.MN_KV.get("settings", "json")) || {};
-  return { ...DEFAULT_SETTINGS, ...saved };
+  const merged = { ...DEFAULT_SETTINGS, ...saved };
+  if (!merged.contactMigrated2026) {
+    if (!saved.phone || saved.phone === "8135916637") merged.phone = DEFAULT_SETTINGS.phone;
+    if (!saved.whatsapp || saved.whatsapp === "918135916637") merged.whatsapp = DEFAULT_SETTINGS.whatsapp;
+    if (!saved.email) merged.email = DEFAULT_SETTINGS.email;
+  }
+  return merged;
 }
 
 function publicSettings(s) {
-  const { adminPass, ...rest } = s;
+  const { adminPass, contactMigrated2026, ...rest } = s;
   return rest;
 }
 
@@ -592,9 +599,8 @@ a{color:inherit;text-decoration:none}
     </div>
     <div>
       <h4>Contact</h4>
-      <p>📞 <a id="footerPhoneLink" href="tel:8135916637">8135916637</a></p>
-      <p style="margin-top:4px">💬 <a href="#" onclick="openWhatsApp();return false">Chat on WhatsApp</a></p>
-      <p style="margin-top:4px">💳 UPI: <span id="footerUpi">8011040016@ybl</span></p>
+      <p>💬 <a id="footerWaLink" href="https://wa.me/918876819857" target="_blank" rel="noopener" onclick="openWhatsApp();return false">WhatsApp: <span id="footerWaNum">8876819857</span></a></p>
+      <p style="margin-top:6px">✉️ <a id="footerEmailLink" href="mailto:gjitu19@gmail.com">gjitu19@gmail.com</a></p>
     </div>
     <div>
       <h4>Quick Links</h4>
@@ -804,8 +810,9 @@ a{color:inherit;text-decoration:none}
             <div class="form-field full"><label>Tagline</label><input id="sTagline"></div>
             <div class="form-field full"><label>Full Shop Address</label><input id="sAddress"></div>
             <div class="form-field"><label>Phone Number</label><input id="sPhone"></div>
-            <div class="form-field"><label>WhatsApp Number (with 91)</label><input id="sWhatsapp" placeholder="918135916637"></div>
-            <div class="form-field"><label>UPI ID</label><input id="sUpi"></div>
+            <div class="form-field"><label>WhatsApp Number (with 91)</label><input id="sWhatsapp" placeholder="918876819857"></div>
+            <div class="form-field"><label>Email / Gmail</label><input id="sEmail" type="email" placeholder="gjitu19@gmail.com"></div>
+            <div class="form-field"><label>UPI ID (for Checkout only)</label><input id="sUpi"></div>
             <div class="form-field"><label>New Admin Password (leave blank to keep)</label><input id="sNewPass" type="password" placeholder="Leave blank to keep current"></div>
             <div class="form-field full"><label>Top Announcement Strip</label><input id="sTopbar"></div>
             <div class="form-field full"><label>Hero Headline</label><input id="sHeroTitle"></div>
@@ -832,8 +839,9 @@ let site = {
   tagline: "Trusted Pre-Owned Bikes, Scooters & Cars",
   city: "Gohpur, Assam",
   address: "Dubia, Gohpur, Biswanath, Assam - 784178",
-  phone: "8135916637",
-  whatsapp: "918135916637",
+  phone: "8876819857",
+  whatsapp: "918876819857",
+  email: "gjitu19@gmail.com",
   upi: "8011040016@ybl",
   topbarText: "EXCHANGE OFFER: Exchange your old bike/scooty & get extra Rs.5,000 discount",
   heroTitle: "Buy & Exchange Used Bikes, Scooters & Cars",
@@ -912,10 +920,20 @@ function applySiteSettings(){
   document.getElementById("footerShopName").textContent = site.shopName || "";
   document.getElementById("footerTagline").textContent = site.tagline || "";
   document.getElementById("footerAddress").textContent = site.address || "";
-  const phoneLink = document.getElementById("footerPhoneLink");
-  phoneLink.textContent = site.phone || "";
-  phoneLink.href = "tel:" + (site.phone || "");
-  document.getElementById("footerUpi").textContent = site.upi || "";
+  const waDigits = String(site.whatsapp || site.phone || "918876819857").replace(/\\D/g, "");
+  const waHrefDigits = waDigits.length === 10 ? "91" + waDigits : waDigits;
+  const waDisplay = waDigits.length === 12 && waDigits.startsWith("91") ? waDigits.slice(2) : (site.phone || waDigits);
+  const waLink = document.getElementById("footerWaLink");
+  if (waLink) waLink.href = "https://wa.me/" + waHrefDigits;
+  const waNum = document.getElementById("footerWaNum");
+  if (waNum) waNum.textContent = waDisplay;
+  const emailLink = document.getElementById("footerEmailLink");
+  if (emailLink) {
+    const emailVal = String(site.email || "").trim();
+    emailLink.textContent = emailVal;
+    emailLink.href = emailVal ? "mailto:" + emailVal : "#";
+    if (emailLink.parentElement) emailLink.parentElement.style.display = emailVal ? "" : "none";
+  }
   const copyShop = esc(site.shopName || "MN BIKE HUB");
   const copyCity = esc(site.city || "");
   document.getElementById("footerCopy").innerHTML = "Copyright &copy; 2021 <strong>" + copyShop + "</strong>" + (copyCity ? " &bull; " + copyCity : "") + ". All Rights Reserved.";
@@ -1630,6 +1648,7 @@ function fillSettingsForm(){
   document.getElementById("sAddress").value = site.address || "";
   document.getElementById("sPhone").value = site.phone || "";
   document.getElementById("sWhatsapp").value = site.whatsapp || "";
+  document.getElementById("sEmail").value = site.email || "";
   document.getElementById("sUpi").value = site.upi || "";
   document.getElementById("sTopbar").value = site.topbarText || "";
   document.getElementById("sHeroTitle").value = site.heroTitle || "";
@@ -1653,6 +1672,7 @@ async function saveSettings(){
     address: document.getElementById("sAddress").value.trim(),
     phone: document.getElementById("sPhone").value.trim(),
     whatsapp: document.getElementById("sWhatsapp").value.trim(),
+    email: document.getElementById("sEmail").value.trim(),
     upi: document.getElementById("sUpi").value.trim(),
     topbarText: document.getElementById("sTopbar").value.trim(),
     heroTitle: document.getElementById("sHeroTitle").value.trim(),
@@ -1999,11 +2019,11 @@ export default {
         const body = await request.json();
         const current = await getSettings(env);
         const allowed = [
-          "shopName", "tagline", "city", "address", "phone", "whatsapp", "upi",
+          "shopName", "tagline", "city", "address", "phone", "whatsapp", "email", "upi",
           "topbarText", "heroTitle", "heroSub", "offerTitle", "offerText",
           "logoText", "logoImg"
         ];
-        const next = { ...current };
+        const next = { ...current, contactMigrated2026: true };
         for (const k of allowed) {
           if (typeof body[k] === "string") next[k] = body[k].trim();
         }
