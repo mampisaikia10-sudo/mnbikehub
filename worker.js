@@ -280,7 +280,11 @@ a{color:inherit;text-decoration:none}
 .footer-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px;font-size:13.5px}
 .footer-inner h4{color:#fff;font-size:15px;margin-bottom:8px}
 .footer-inner p{color:#9ca3af;line-height:1.6}
-.footer-bottom{max-width:1280px;margin:20px auto 0;padding-top:16px;border-top:1px solid #374151;font-size:12px;color:#6b7280;text-align:center}
+.footer-bottom{max-width:1280px;margin:22px auto 0;padding-top:18px;border-top:1px solid #2d3748;font-size:12.5px;color:#9ca3af;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.5}
+.footer-copy-main{color:#cbd5e1;font-weight:500;letter-spacing:.2px}
+.footer-copy-main strong{color:#ffffff;font-weight:800;letter-spacing:.3px}
+.footer-copy-sub{font-size:11.5px;color:#94a3b8;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.footer-since{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:rgba(255,109,0,.14);border:1px solid rgba(251,191,36,.35);color:#fbbf24;font-size:11px;font-weight:700;letter-spacing:.3px}
 
 /* Modals */
 .modal-backdrop{position:fixed;inset:0;background:rgba(17,24,39,.6);z-index:100;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
@@ -601,7 +605,10 @@ a{color:inherit;text-decoration:none}
       <p style="margin-top:4px"><a href="#" onclick="openAdmin();return false">Admin Login</a></p>
     </div>
   </div>
-  <div class="footer-bottom" id="footerCopy">© 2027 MN BIKE HUB - Gohpur. All rights reserved.</div>
+  <div class="footer-bottom">
+    <div class="footer-copy-main" id="footerCopy">Copyright &copy; 2021 <strong>MN BIKE HUB</strong> &bull; Gohpur, Assam. All Rights Reserved.</div>
+    <div class="footer-copy-sub"><span>Trusted Pre-Owned Bikes, Scooters &amp; Cars</span><span class="footer-since">Since 2021</span></div>
+  </div>
 </footer>
 
 <button class="float-wa" onclick="openWhatsApp()">💬 WhatsApp</button>
@@ -909,7 +916,9 @@ function applySiteSettings(){
   phoneLink.textContent = site.phone || "";
   phoneLink.href = "tel:" + (site.phone || "");
   document.getElementById("footerUpi").textContent = site.upi || "";
-  document.getElementById("footerCopy").textContent = "© 2027 " + (site.shopName || "MN BIKE HUB") + " • " + (site.city || "") + ". All rights reserved.";
+  const copyShop = esc(site.shopName || "MN BIKE HUB");
+  const copyCity = esc(site.city || "");
+  document.getElementById("footerCopy").innerHTML = "Copyright &copy; 2021 <strong>" + copyShop + "</strong>" + (copyCity ? " &bull; " + copyCity : "") + ". All Rights Reserved.";
   document.getElementById("payUpiId").textContent = site.upi || "";
   document.getElementById("upiText").textContent = site.upi || "";
   document.getElementById("upiLink").href = "upi://pay?pa=" + encodeURIComponent(site.upi || "") + "&pn=" + encodeURIComponent(site.shopName || "MN BIKE HUB") + "&cu=INR";
