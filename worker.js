@@ -104,6 +104,88 @@ function normalizeProduct(p) {
   };
 }
 
+function wmImg(file) {
+  return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file) + "?width=800";
+}
+
+const SEED_BIKES_50 = [
+  // Scooters (15)
+  // Ntorq 125 (6) - Rs. 55,000 to 72,000
+  { id: "seed50-01", name: "TVS Ntorq 125 Race XP", brand: "TVS", year: 2024, price: 71500, oldP: 78000, cat: "scooty", km: 12400, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Race XP • Bluetooth SmartXonnect", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_125_Race_XP.jpg") },
+  { id: "seed50-02", name: "TVS Ntorq 125 (Blue)", brand: "TVS", year: 2023, price: 68000, oldP: 74000, cat: "scooty", km: 16200, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Blue • Disc Brake", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_125_blue.jpg") },
+  { id: "seed50-03", name: "TVS Ntorq 125 (Red)", brand: "TVS", year: 2022, price: 64500, oldP: 70000, cat: "scooty", km: 21500, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Red • Well Maintained", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_125cc_red.jpg") },
+  { id: "seed50-04", name: "TVS Ntorq 125 (Race Red)", brand: "TVS", year: 2021, price: 60000, oldP: 66000, cat: "scooty", km: 25800, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Sport Red • Smooth Engine", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_Red_Colour.jpg") },
+  { id: "seed50-05", name: "TVS Ntorq 125 (Grey/Black)", brand: "TVS", year: 2020, price: 57500, oldP: 63000, cat: "scooty", km: 29400, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Grey/Black • Digital Meter", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_front.jpg") },
+  { id: "seed50-06", name: "TVS Ntorq 125 (Matte Crimson)", brand: "TVS", year: 2019, price: 55000, oldP: 61000, cat: "scooty", km: 34100, fuel: "Petrol", trans: "Automatic", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Matte Crimson • All Papers OK", verified: true, status: "Available", photo: wmImg("TVS_Ntorq_125_red_2.jpg") },
+  // Dio (3) - Rs. 45,000 to 58,000
+  { id: "seed50-07", name: "Honda Dio 125", brand: "Honda", year: 2023, price: 57500, oldP: 63000, cat: "scooty", km: 11800, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Smooth Mileage • Like New", verified: true, status: "Available", photo: wmImg("Dio125.jpg") },
+  { id: "seed50-08", name: "Honda Dio BS6 LED", brand: "Honda", year: 2021, price: 51500, oldP: 57000, cat: "scooty", km: 22300, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • LED Headlamp • Family Used", verified: true, status: "Available", photo: wmImg("DioLED.jpg") },
+  { id: "seed50-09", name: "Honda Dio", brand: "Honda", year: 2019, price: 45500, oldP: 50000, cat: "scooty", km: 31600, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Good Tyres • Ready to Ride", verified: true, status: "Available", photo: wmImg("Honda_Dio_Oct_2018.jpg") },
+  // Ray Z (2) - Rs. 48,000 to 60,000
+  { id: "seed50-10", name: "Yamaha Ray Z", brand: "Yamaha", year: 2022, price: 56500, oldP: 62000, cat: "scooty", km: 18400, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Lightweight & Sporty", verified: true, status: "Available", photo: wmImg("TVS_Scooty_Streak.jpg") },
+  { id: "seed50-11", name: "Yamaha Ray Z", brand: "Yamaha", year: 2020, price: 49500, oldP: 55000, cat: "scooty", km: 27800, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Self Start • All Documents Ready", verified: true, status: "Available", photo: wmImg("TVS_Wego.jpg") },
+  // Activa 125 (3) - Rs. 52,000 to 65,000
+  { id: "seed50-12", name: "Honda Activa 125", brand: "Honda", year: 2023, price: 64000, oldP: 70000, cat: "scooty", km: 13200, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • BS6 • Excellent Mileage", verified: true, status: "Available", photo: wmImg("Honda_Activa_6G.jpg") },
+  { id: "seed50-13", name: "Honda Activa 125 (Gold)", brand: "Honda", year: 2021, price: 58000, oldP: 64000, cat: "scooty", km: 24500, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Metallic Gold • Single Hand", verified: true, status: "Available", photo: wmImg("Gold_Metallic_Honda_Activa.jpg") },
+  { id: "seed50-14", name: "Honda Activa 125 (Red)", brand: "Honda", year: 2019, price: 52500, oldP: 58000, cat: "scooty", km: 32900, fuel: "Petrol", trans: "Automatic", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Red • Well Maintained", verified: true, status: "Available", photo: wmImg("Honda_Activa_red.jpg") },
+  // Access 125 (1) - Rs. 50,000 to 62,000
+  { id: "seed50-15", name: "Suzuki Access 125", brand: "Suzuki", year: 2023, price: 61000, oldP: 67000, cat: "scooty", km: 14100, fuel: "Petrol", trans: "Automatic", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Smooth Pickup • Verified", verified: true, status: "Available", photo: wmImg("Suzuki_Access_125,_2023.jpg") },
+
+  // 125cc Bikes (15)
+  // Super Splendor (5) - Rs. 48,000 to 62,000
+  { id: "seed50-16", name: "Hero Super Splendor", brand: "Hero", year: 2024, price: 61500, oldP: 67000, cat: "bike", km: 10500, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • High Mileage • Clean Body", verified: true, status: "Available", photo: wmImg("Hero_Honda_SuperSplendor_(Hero_Motocorp).jpg") },
+  { id: "seed50-17", name: "Hero Super Splendor i3S", brand: "Hero", year: 2023, price: 58000, oldP: 63500, cat: "bike", km: 15800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • i3S Start-Stop • First Hand", verified: true, status: "Available", photo: wmImg("Hero_Splendor_Plus_i3s_and_IBS_2018.jpg") },
+  { id: "seed50-18", name: "Hero Super Splendor", brand: "Hero", year: 2022, price: 54500, oldP: 60000, cat: "bike", km: 20400, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Daily Commuter • Service Done", verified: true, status: "Available", photo: wmImg("Hero_Splendor_ISMART_110_2017.jpg") },
+  { id: "seed50-19", name: "Hero Super Splendor", brand: "Hero", year: 2020, price: 51000, oldP: 56000, cat: "bike", km: 27900, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Strong Engine • All Papers OK", verified: true, status: "Available", photo: wmImg("Hero_Splendor_Classic_2014.jpg") },
+  { id: "seed50-20", name: "Hero Super Splendor", brand: "Hero", year: 2019, price: 48500, oldP: 54000, cat: "bike", km: 33600, fuel: "Petrol", trans: "Manual", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Budget Friendly • Smooth Ride", verified: true, status: "Available", photo: wmImg("Hero_bike.jpg") },
+  // Glamour (4) - Rs. 50,000 to 65,000
+  { id: "seed50-21", name: "Hero Glamour 125", brand: "Hero", year: 2023, price: 63500, oldP: 69000, cat: "bike", km: 14900, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Stylish 125cc • Low KM", verified: true, status: "Available", photo: wmImg("Hero_Honda_Passion_motorcycle.jpg") },
+  { id: "seed50-22", name: "Hero Glamour 125", brand: "Hero", year: 2022, price: 59000, oldP: 64500, cat: "bike", km: 19300, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Disc Brake • Clean Condition", verified: true, status: "Available", photo: wmImg("Hero_Honda_Passion_bike.jpg") },
+  { id: "seed50-23", name: "Hero Glamour 125", brand: "Hero", year: 2020, price: 54000, oldP: 59500, cat: "bike", km: 26700, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Reliable Engine • Good Mileage", verified: true, status: "Available", photo: wmImg("Hero_Honda_Passion.jpg") },
+  { id: "seed50-24", name: "Hero Glamour 125", brand: "Hero", year: 2019, price: 50500, oldP: 56000, cat: "bike", km: 31400, fuel: "Petrol", trans: "Manual", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Fresh Service • Ready to Ride", verified: true, status: "Available", photo: wmImg("Hero_passion_pro_bike_2014-05-30_14-18.jpg") },
+  // Shine (3) - Rs. 52,000 to 68,000
+  { id: "seed50-25", name: "Honda Shine 125", brand: "Honda", year: 2023, price: 66500, oldP: 72000, cat: "bike", km: 13800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Silent Start • Excellent Mileage", verified: true, status: "Available", photo: wmImg("Honda_Shine.JPG") },
+  { id: "seed50-26", name: "Honda Shine 125", brand: "Honda", year: 2021, price: 59500, oldP: 65000, cat: "bike", km: 23100, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Well Maintained • All Papers OK", verified: true, status: "Available", photo: wmImg("HondaMotors.jpg") },
+  { id: "seed50-27", name: "Honda Shine 125", brand: "Honda", year: 2019, price: 52500, oldP: 58000, cat: "bike", km: 32400, fuel: "Petrol", trans: "Manual", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Smooth Honda Engine", verified: true, status: "Available", photo: wmImg("Cb223s.jpg") },
+  // Pulsar 125 (3) - Rs. 55,000 to 70,000
+  { id: "seed50-28", name: "Bajaj Pulsar 125", brand: "Bajaj", year: 2024, price: 69000, oldP: 75000, cat: "bike", km: 9800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Sporty Commuter • Almost New", verified: true, status: "Available", photo: wmImg("Bajaj_pulsar_NS_125.jpg") },
+  { id: "seed50-29", name: "Bajaj Pulsar 125", brand: "Bajaj", year: 2022, price: 62500, oldP: 68500, cat: "bike", km: 18500, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Disc Brake • Clean Body", verified: true, status: "Available", photo: wmImg("Bajaj_Pulsar_Ns_125.jpg") },
+  { id: "seed50-30", name: "Bajaj Pulsar 125", brand: "Bajaj", year: 2020, price: 56000, oldP: 62000, cat: "bike", km: 26200, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Good Pickup & Mileage", verified: true, status: "Available", photo: wmImg("BAJAJ_Pulsar_NS160.jpg") },
+
+  // 150cc Bikes (12)
+  // Pulsar 150 (5) - Rs. 60,000 to 82,000
+  { id: "seed50-31", name: "Bajaj Pulsar 150 Neon", brand: "Bajaj", year: 2023, price: 80500, oldP: 88000, cat: "bike", km: 12700, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • BS6 ABS • Neon Edition", verified: true, status: "Available", photo: wmImg("Pulsar_150_neon_BS6_ABS_2021_Badgering.jpg") },
+  { id: "seed50-32", name: "Bajaj Pulsar 150 (Grey/Red)", brand: "Bajaj", year: 2022, price: 74500, oldP: 81000, cat: "bike", km: 18900, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Twin Disc • Grey/Red", verified: true, status: "Available", photo: wmImg("Bajaj_Pulsar_200_ns_grey_and_red.jpg") },
+  { id: "seed50-33", name: "Bajaj Pulsar 150 (Black)", brand: "Bajaj", year: 2021, price: 69000, oldP: 75000, cat: "bike", km: 23400, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Classic Black • Smooth Engine", verified: true, status: "Available", photo: wmImg("Black_Bajaj_Pulsar_200.jpg") },
+  { id: "seed50-34", name: "Bajaj Pulsar 150 (White/Black)", brand: "Bajaj", year: 2020, price: 64500, oldP: 71000, cat: "bike", km: 28600, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Fresh Service • Verified", verified: true, status: "Available", photo: wmImg("Bajaj_Pulsar_200_NS.jpg") },
+  { id: "seed50-35", name: "Bajaj Pulsar 150", brand: "Bajaj", year: 2019, price: 60500, oldP: 66000, cat: "bike", km: 34200, fuel: "Petrol", trans: "Manual", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Strong Pickup • All Papers OK", verified: true, status: "Available", photo: wmImg("Bajaj_Pulsar_180_2010_model.jpg") },
+  // Apache RTR 160 (4) - Rs. 65,000 to 88,000
+  { id: "seed50-36", name: "TVS Apache RTR 160 4V", brand: "TVS", year: 2024, price: 87000, oldP: 95000, cat: "bike", km: 8900, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • 4V Race Tuned • Low KM", verified: true, status: "Available", photo: wmImg("TVS_Apache_RTR_160_4V_(53416).jpg") },
+  { id: "seed50-37", name: "TVS Apache RTR 160", brand: "TVS", year: 2022, price: 79500, oldP: 86000, cat: "bike", km: 17200, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Dual Disc • Well Maintained", verified: true, status: "Available", photo: wmImg("Apache_RTR_160.jpg") },
+  { id: "seed50-38", name: "TVS Apache RTR 160", brand: "TVS", year: 2021, price: 72000, oldP: 78500, cat: "bike", km: 22800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Sharp Look • Service Done", verified: true, status: "Available", photo: wmImg("TVS_Apache_motorcycle.jpg") },
+  { id: "seed50-39", name: "TVS Apache RTR 160", brand: "TVS", year: 2019, price: 66000, oldP: 72000, cat: "bike", km: 30500, fuel: "Petrol", trans: "Manual", owner: "2nd Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Great Performance • Verified", verified: true, status: "Available", photo: wmImg("TVS_Apache_RTR_200_4V_Front-Right_Profile.jpg") },
+  // Unicorn 160 (3) - Rs. 68,000 to 85,000
+  { id: "seed50-40", name: "Honda Unicorn 160 (Grey)", brand: "Honda", year: 2023, price: 84000, oldP: 91000, cat: "bike", km: 11600, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Space Grey • Mono Suspension", verified: true, status: "Available", photo: wmImg("Honda_Unicorn_(Space_Grey).jpg") },
+  { id: "seed50-41", name: "Honda Unicorn 160 (Silver)", brand: "Honda", year: 2021, price: 76500, oldP: 83000, cat: "bike", km: 21900, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Silver • Smooth Long Ride", verified: true, status: "Available", photo: wmImg("Honda_Unicorn_Silver.jpg") },
+  { id: "seed50-42", name: "Honda Unicorn 160", brand: "Honda", year: 2019, price: 68500, oldP: 75000, cat: "bike", km: 31200, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Comfortable Seat • All Papers OK", verified: true, status: "Available", photo: wmImg("Honda_Unicorn_150.jpg") },
+
+  // Sports Bikes (8)
+  // R15 (2) - Rs. 95,000 to 1,25,000
+  { id: "seed50-43", name: "Yamaha R15 V4", brand: "Yamaha", year: 2023, price: 122000, oldP: 132000, cat: "bike", km: 10400, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Track Ready • Dual ABS", verified: true, status: "Available", photo: wmImg("Yamaha_R15_v4_bike.jpg") },
+  { id: "seed50-44", name: "Yamaha R15 V3", brand: "Yamaha", year: 2020, price: 98500, oldP: 108000, cat: "bike", km: 22100, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • VVA Engine • Mint Look", verified: true, status: "Available", photo: wmImg("Yamaha_R15_V3.0.jpg") },
+  // Duke 200 (1) - Rs. 1,10,000 to 1,40,000
+  { id: "seed50-45", name: "KTM Duke 200", brand: "KTM", year: 2022, price: 128000, oldP: 139000, cat: "bike", km: 15600, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Liquid Cooled • Sharp Handling", verified: true, status: "Available", photo: wmImg("KTM_DUKE_200.jpg") },
+  // Bullet 350 (2) - Rs. 95,000 to 1,30,000
+  { id: "seed50-46", name: "Royal Enfield Bullet 350", brand: "Royal Enfield", year: 2023, price: 126000, oldP: 136000, cat: "bike", km: 13500, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Classic Thump • Low KM", verified: true, status: "Available", photo: wmImg("Enfield_Bullet_350,_Kathgodam,_India.jpg") },
+  { id: "seed50-47", name: "Royal Enfield Bullet 350 Standard", brand: "Royal Enfield", year: 2020, price: 102000, oldP: 112000, cat: "bike", km: 24800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Standard Black • Well Kept", verified: true, status: "Available", photo: wmImg("Bullet_standard_rewamp.jpg") },
+  // Classic 350 (1) - Rs. 1,05,000 to 1,40,000
+  { id: "seed50-48", name: "Royal Enfield Classic 350", brand: "Royal Enfield", year: 2022, price: 132000, oldP: 142000, cat: "bike", km: 14300, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Touring Ready • Dual ABS", verified: true, status: "Available", photo: wmImg("Royal_Enfield_Classic_350.jpg") },
+  // FZ V3 (1) - Rs. 75,000 to 90,000
+  { id: "seed50-49", name: "Yamaha FZ V3", brand: "Yamaha", year: 2022, price: 84500, oldP: 92000, cat: "bike", km: 17800, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Muscular Tank • Smooth Ride", verified: true, status: "Available", photo: wmImg("YAMAHA_FZ-S.jpg") },
+  // MT 15 (1) - Rs. 95,000 to 1,15,000
+  { id: "seed50-50", name: "Yamaha MT 15", brand: "Yamaha", year: 2022, price: 108000, oldP: 118000, cat: "bike", km: 14700, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Streetfighter • Single ABS", verified: true, status: "Available", photo: wmImg("2018_Yamaha_MT-15.jpg") }
+];
+
 const APP_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2678,10 +2760,21 @@ export default {
         return jsonResponse({ ok: true, settings: publicSettings(next) });
       }
 
-      // Products GET
+      // Products GET (append 50 seed bikes ONCE below existing KV bikes without deleting any existing bike)
       if (url.pathname === "/api/products" && request.method === "GET") {
-        const list = (await env.MN_KV.get("products", "json")) || [];
-        return jsonResponse(Array.isArray(list) ? list.map(normalizeProduct) : []);
+        let list = (await env.MN_KV.get("products", "json")) || [];
+        if (!Array.isArray(list)) list = [];
+        const seeded50 = await env.MN_KV.get("seed_50_bikes_v1");
+        if (!seeded50) {
+          const existingIds = new Set(list.map(p => String(p && p.id)));
+          const toAdd = SEED_BIKES_50.filter(b => !existingIds.has(String(b.id)));
+          if (toAdd.length) {
+            list = [...list, ...toAdd];
+            await env.MN_KV.put("products", JSON.stringify(list));
+          }
+          await env.MN_KV.put("seed_50_bikes_v1", "1");
+        }
+        return jsonResponse(list.map(normalizeProduct));
       }
 
       // Products POST (create, admin)
