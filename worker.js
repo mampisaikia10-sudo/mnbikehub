@@ -326,10 +326,16 @@ a{color:inherit;text-decoration:none}
 }
 @media (max-width:560px){
   .grid{grid-template-columns:1fr}
-  .header-inner{gap:10px}
+  .header-inner{gap:8px;padding:10px 12px;justify-content:space-between}
+  .brand-logo{width:36px;height:36px;font-size:15px}
+  .brand-name{font-size:15.5px}
+  .header-actions{gap:5px}
+  .hbtn{padding:7px 9px;font-size:12px}
+  .hbtn.primary{padding:7px 11px}
   .search-wrap{order:3;flex-basis:100%}
   .hero h1{font-size:23px}
   .hbtn span.lbl{display:none}
+  .hbtn.primary span.lbl{display:inline}
   .footer-inner{grid-template-columns:1fr}
   .arow{flex-wrap:wrap}
 }
