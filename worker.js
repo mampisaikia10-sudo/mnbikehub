@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
   offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking",
   logoText: "MN",
   logoImg: "",
+  wheelPrizes: "Free Helmet, ₹500 Off, Free 1st Service, ₹1,000 Off, ₹2,000 Exchange Bonus, Free Polish & Wash",
   adminPass: "1234"
 };
 
@@ -279,7 +280,9 @@ a{color:inherit;text-decoration:none}
 .empty-state h3{color:var(--text);margin-bottom:6px}
 
 /* Bottom floating bar (mobile friendly) */
-.float-wa{position:fixed;bottom:16px;left:16px;background:#25d366;color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(37,211,102,.35);cursor:pointer;z-index:35;display:flex;align-items:center;gap:7px}
+.float-wa{position:fixed;bottom:16px;left:16px;background:linear-gradient(135deg,#25d366,#16a34a);color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 20px rgba(37,211,102,.42);cursor:pointer;z-index:35;display:flex;align-items:center;gap:7px;transition:transform .16s ease;animation:waPulse 2.4s infinite}
+.float-wa:hover{transform:translateY(-2px) scale(1.03)}
+@keyframes waPulse{0%{box-shadow:0 6px 20px rgba(37,211,102,.45),0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 6px 20px rgba(37,211,102,.45),0 0 0 13px rgba(37,211,102,0)}100%{box-shadow:0 6px 20px rgba(37,211,102,.45),0 0 0 0 rgba(37,211,102,0)}}
 .float-cart{position:fixed;bottom:16px;right:16px;background:var(--dark);color:#fff;border:0;padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;z-index:35;display:flex;align-items:center;gap:7px}
 
 /* Footer */
@@ -351,8 +354,109 @@ a{color:inherit;text-decoration:none}
 .abtn.del{background:#fef2f2;color:#dc2626;border-color:#fecaca}
 .toast{position:fixed;top:76px;right:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-lg);z-index:200;display:none}
 
+/* Countdown Timer (Hero Card) */
+.ny-cd{margin:10px 0 12px;padding:11px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.35)}
+.ny-cd-head{font-size:12px;font-weight:800;color:#fde68a;margin-bottom:8px;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ny-cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ny-cd-box{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 4px;text-align:center}
+.ny-cd-num{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}
+.ny-cd-lbl{display:block;font-size:10px;color:#fcd34d;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.ny-cd-live{font-size:15px;font-weight:900;color:#fbbf24;text-align:center;padding:6px 0}
+
+/* Spin & Win Button + Modal */
+.hero-cta.gold{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 18px rgba(245,158,11,.35)}
+.hero-cta.gold:hover{filter:brightness(1.06)}
+.spin-stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+.spin-wrap{position:relative;width:300px;max-width:86vw;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.spin-pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid #dc2626;z-index:4;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#spinCanvas{width:100%;height:100%;border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.22);border:6px solid #1f2937}
+.spin-hub{position:absolute;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:linear-gradient(135deg,#e53935,#ff6d00);color:#fff;font-size:13px;font-weight:900;letter-spacing:.5px;cursor:pointer;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .14s}
+.spin-hub:hover:not(:disabled){transform:scale(1.06)}
+.spin-hub:disabled{opacity:.7;cursor:not-allowed}
+.spin-result{width:100%;max-width:380px;text-align:center;background:var(--surface-alt);border:1.5px solid #fbbf24;border-radius:14px;padding:16px}
+.spin-result h3{font-size:18px;font-weight:900;color:var(--accent);margin-bottom:4px}
+.spin-code{display:inline-block;margin:8px 0 12px;padding:6px 14px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px dashed #d97706;font-size:13.5px;font-weight:900;letter-spacing:1px}
+.btn-submit.wa{background:linear-gradient(135deg,#25d366,#16a34a);margin-top:4px}
+
+/* Customer Reviews */
+.reviews-section{max-width:1280px;margin:28px auto 0;padding:0 16px}
+.reviews-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.reviews-head h2{font-size:21px;font-weight:900;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rev-avg{font-size:12.5px;font-weight:800;background:#fffbeb;color:#b45309;border:1px solid #fde68a;padding:4px 10px;border-radius:999px}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.review-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.review-stars{color:#f59e0b;font-size:15px;letter-spacing:1px}
+.review-text{font-size:13.5px;color:var(--text);line-height:1.55;flex:1}
+.review-meta{padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.review-meta b{color:var(--text);font-size:13px;display:block}
+.review-veh{background:var(--surface-alt);border:1px solid var(--border);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;color:var(--text);white-space:nowrap}
+.star-picker{display:flex;gap:6px}
+.star-btn{border:1px solid var(--border);background:var(--surface-alt);font-size:22px;padding:4px 10px;border-radius:8px;cursor:pointer;color:#9ca3af;transition:.12s}
+.star-btn.on{color:#f59e0b;border-color:#fbbf24;background:#fffbeb}
+.abtn.ok{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+
+/* Theme Toggle & Dark Mode */
+.theme-btn{min-width:38px;justify-content:center;padding:8px 10px}
+html[data-theme="dark"]{
+  --bg:#0b1120;
+  --surface:#111827;
+  --surface-alt:#1e293b;
+  --border:#263244;
+  --border-strong:#334155;
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --accent-soft:rgba(229,57,53,.16);
+  --green-soft:rgba(22,163,74,.16);
+  --shadow:0 2px 8px rgba(0,0,0,.35);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.55);
+}
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .cat-nav,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .modal-head,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .arow{background:var(--surface)}
+html[data-theme="dark"] .search-wrap:focus-within,
+html[data-theme="dark"] .hbtn,
+html[data-theme="dark"] .fgroup select,
+html[data-theme="dark"] .fchip,
+html[data-theme="dark"] .mobile-filter-btn,
+html[data-theme="dark"] .sort-wrap select,
+html[data-theme="dark"] .vbtn,
+html[data-theme="dark"] .modal-close,
+html[data-theme="dark"] .form-field input,
+html[data-theme="dark"] .form-field select,
+html[data-theme="dark"] .form-field textarea,
+html[data-theme="dark"] .abtn{background:var(--surface-alt);color:var(--text);border-color:var(--border-strong)}
+html[data-theme="dark"] .hbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .hbtn.green{background:var(--green-soft);color:#4ade80;border-color:rgba(74,222,128,.35)}
+html[data-theme="dark"] .vbtn.buy{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .vbtn.ex{background:var(--green-soft);color:#4ade80;border-color:rgba(74,222,128,.35)}
+html[data-theme="dark"] .vbtn:hover,
+html[data-theme="dark"] .hbtn:hover{background:#293548}
+html[data-theme="dark"] .vspec{background:#1e293b;color:#cbd5e1}
+html[data-theme="dark"] .vimg-wrap{background:#1e293b}
+html[data-theme="dark"] .fgroup label.ftitle,
+html[data-theme="dark"] .form-field label,
+html[data-theme="dark"] .modal-close{color:#e2e8f0}
+html[data-theme="dark"] .offer-pill,
+html[data-theme="dark"] .rev-avg,
+html[data-theme="dark"] .star-btn.on{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(251,191,36,.38)}
+html[data-theme="dark"] .photo-drop{background:rgba(22,163,74,.12);border-color:rgba(74,222,128,.4)}
+html[data-theme="dark"] .emi-box{background:rgba(229,57,53,.14);border-color:rgba(229,57,53,.35)}
+html[data-theme="dark"] .cart-rm,
+html[data-theme="dark"] .abtn.del{background:rgba(220,38,38,.18);color:#fca5a5;border-color:rgba(220,38,38,.35)}
+html[data-theme="dark"] .abtn.edit{background:rgba(59,130,246,.18);color:#93c5fd;border-color:rgba(59,130,246,.35)}
+html[data-theme="dark"] .abtn.ok{background:rgba(22,163,74,.18);color:#86efac;border-color:rgba(22,163,74,.35)}
+html[data-theme="dark"] .spin-code{background:rgba(245,158,11,.18);color:#fcd34d;border-color:rgba(251,191,36,.5)}
+html[data-theme="dark"] #upiBox{background:rgba(245,158,11,.14)!important;border-color:rgba(251,191,36,.35)!important;color:#fde68a}
+html[data-theme="dark"] .float-cart{background:#1e293b;border:1px solid #334155}
+html[data-theme="dark"] .site-footer{background:#070b14;border-top:1px solid #1e293b}
+html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
+
 /* Responsive */
 @media (max-width:1024px){
+  .reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero-inner{grid-template-columns:1fr}
   .footer-inner{grid-template-columns:1fr 1fr}
@@ -367,7 +471,7 @@ a{color:inherit;text-decoration:none}
   .offer-pill{display:none}
 }
 @media (max-width:560px){
-  .grid{grid-template-columns:1fr}
+  .grid,.reviews-grid{grid-template-columns:1fr}
   .header-inner{gap:8px;padding:10px 12px;justify-content:space-between}
   .brand-logo{width:36px;height:36px;font-size:15px}
   .brand-name{font-size:15.5px}
@@ -448,6 +552,7 @@ a{color:inherit;text-decoration:none}
     </div>
 
     <div class="header-actions">
+      <button class="hbtn theme-btn" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Dark / Light Mode" onclick="toggleTheme()">🌙</button>
       <button class="hbtn green" onclick="openExchange()">🔄 <span class="lbl">Sell / Exchange</span></button>
       <button class="hbtn" onclick="openCheckout()">🛒 <span class="lbl">Cart</span> <span class="badge-count" id="cartCountTop">0</span></button>
       <button class="hbtn primary" onclick="openAdmin()">🔐 <span class="lbl">Admin</span></button>
@@ -474,6 +579,7 @@ a{color:inherit;text-decoration:none}
       <p id="heroSub">Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value &amp; home delivery.</p>
       <div class="hero-btns">
         <button class="hero-cta red" onclick="document.getElementById('listingsSection').scrollIntoView({behavior:'smooth'})">Browse Inventory</button>
+        <button class="hero-cta gold" onclick="openSpinWheel()">🎁 Spin &amp; Win Offer</button>
         <button class="hero-cta outline" onclick="openExchange()">🔄 Exchange Old Vehicle</button>
         <button class="hero-cta outline" onclick="openWhatsApp()">💬 WhatsApp Us</button>
       </div>
@@ -481,6 +587,18 @@ a{color:inherit;text-decoration:none}
     <div class="hero-card">
       <h3 id="offerTitle">New Year Bumper Offer</h3>
       <p id="offerText">Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking</p>
+      <div class="ny-cd" id="nyCountdown">
+        <div class="ny-cd-head">
+          <span>🎆 New Year 2027 Countdown</span>
+          <span id="cdHeadline">Loading...</span>
+        </div>
+        <div class="ny-cd-grid" id="cdGrid">
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdDays">00</span><span class="ny-cd-lbl">Din</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdHours">00</span><span class="ny-cd-lbl">Ghonta</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdMins">00</span><span class="ny-cd-lbl">Min</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdSecs">00</span><span class="ny-cd-lbl">Sec</span></div>
+        </div>
+      </div>
       <div class="trust-grid">
         <div class="trust-item">✅ Quality Checked</div>
         <div class="trust-item">🔄 Easy Exchange</div>
@@ -590,6 +708,19 @@ a{color:inherit;text-decoration:none}
   </div>
 </main>
 
+<section class="reviews-section" id="reviewsSection">
+  <div class="reviews-head">
+    <h2>⭐ Customer Reviews <span class="rev-avg" id="revAvg" style="display:none"></span></h2>
+    <button class="hbtn primary" type="button" onclick="openReviewModal()">✍️ Write a Review</button>
+  </div>
+  <div id="reviewsGrid" class="reviews-grid"></div>
+  <div id="reviewsEmpty" class="empty-state" style="padding:28px 18px;display:none">
+    <h3>Share Your Experience!</h3>
+    <p>Bought a bike, scooter or car from MN BIKE HUB? Be the first to leave a review.</p>
+    <button class="hbtn primary" style="margin-top:12px" type="button" onclick="openReviewModal()">Write First Review</button>
+  </div>
+</section>
+
 <footer class="site-footer">
   <div class="footer-inner">
     <div>
@@ -617,9 +748,64 @@ a{color:inherit;text-decoration:none}
   </div>
 </footer>
 
-<button class="float-wa" onclick="openWhatsApp()">💬 WhatsApp</button>
+<button class="float-wa" aria-label="Chat on WhatsApp" onclick="openWhatsApp()">💬 WhatsApp</button>
 <button class="float-cart" onclick="openCheckout()">🛒 Cart (<span id="cartCountFloat">0</span>)</button>
 <div class="toast" id="toast"></div>
+
+<!-- Spin & Win Modal -->
+<div class="modal-backdrop" id="spinModal" onclick="backdropClose(event,'spinModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🎁 Spin &amp; Win Offer</h2>
+      <button class="modal-close" onclick="closeModal('spinModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="spin-stage">
+        <p style="font-size:13.5px;color:var(--muted);text-align:center">Spin kori special offer jitok! Proti customer-e 1 bar spin koribo paribo.</p>
+        <div class="spin-wrap">
+          <div class="spin-pointer"></div>
+          <canvas id="spinCanvas" width="360" height="360"></canvas>
+          <button type="button" class="spin-hub" id="spinBtn" onclick="doSpinWheel()">SPIN</button>
+        </div>
+        <div class="spin-result" id="spinResult" style="display:none">
+          <h3 id="spinWinTitle">Congratulations!</h3>
+          <p id="spinWinText" style="font-size:13.5px;color:var(--muted)"></p>
+          <div class="spin-code" id="spinWinCode"></div>
+          <button type="button" class="btn-submit wa" onclick="claimWheelOffer()">💬 Claim Offer on WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Write Review Modal -->
+<div class="modal-backdrop" id="reviewModal" onclick="backdropClose(event,'reviewModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⭐ Write a Customer Review</h2>
+      <button class="modal-close" onclick="closeModal('reviewModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Your Rating *</label>
+          <div class="star-picker" id="revStarPicker">
+            <button type="button" class="star-btn on" data-r="1" onclick="setRevStar(1)">★</button>
+            <button type="button" class="star-btn on" data-r="2" onclick="setRevStar(2)">★</button>
+            <button type="button" class="star-btn on" data-r="3" onclick="setRevStar(3)">★</button>
+            <button type="button" class="star-btn on" data-r="4" onclick="setRevStar(4)">★</button>
+            <button type="button" class="star-btn on" data-r="5" onclick="setRevStar(5)">★</button>
+          </div>
+        </div>
+        <div class="form-field"><label>Your Name *</label><input id="revName" placeholder="Your full name"></div>
+        <div class="form-field"><label>City / Village</label><input id="revCity" placeholder="e.g. Gohpur"></div>
+        <div class="form-field full"><label>Vehicle Bought (Optional)</label><input id="revVehicle" placeholder="e.g. Royal Enfield Classic 350"></div>
+        <div class="form-field full"><label>Your Review *</label><textarea id="revText" rows="3" placeholder="Example: Bohut bhal bike paisu, service aru price bohut bhal!"></textarea></div>
+      </div>
+      <button type="button" class="btn-submit" onclick="submitCustomerReview()">Submit Review</button>
+    </div>
+  </div>
+</div>
 
 <!-- Vehicle Detail Modal -->
 <div class="modal-backdrop" id="detailModal" onclick="backdropClose(event,'detailModal')">
@@ -726,6 +912,7 @@ a{color:inherit;text-decoration:none}
           <button class="atab active" data-tab="vehicles" onclick="switchAdminTab('vehicles')">Vehicles (<span id="adminVehCount">0</span>)</button>
           <button class="atab" data-tab="settings" onclick="switchAdminTab('settings')">Site Text &amp; Contact</button>
           <button class="atab" data-tab="exchanges" onclick="switchAdminTab('exchanges')">Exchange Requests</button>
+          <button class="atab" data-tab="reviews" onclick="switchAdminTab('reviews')">Reviews</button>
         </div>
 
         <!-- Tab 1: Vehicles -->
@@ -819,6 +1006,7 @@ a{color:inherit;text-decoration:none}
             <div class="form-field full"><label>Hero Subtitle</label><textarea id="sHeroSub" rows="2"></textarea></div>
             <div class="form-field"><label>Offer Banner Title</label><input id="sOfferTitle"></div>
             <div class="form-field"><label>Offer Banner Text</label><input id="sOfferText"></div>
+            <div class="form-field full"><label>Spin Wheel Offers (comma-separated)</label><input id="sWheelPrizes" placeholder="Free Helmet, ₹500 Off, Free 1st Service, ₹1,000 Off, ₹2,000 Exchange Bonus, Free Polish & Wash"></div>
           </div>
           <button class="btn-submit" onclick="saveSettings()">Save Website Settings</button>
         </div>
@@ -826,6 +1014,22 @@ a{color:inherit;text-decoration:none}
         <!-- Tab 3: Exchange Requests -->
         <div id="tab-exchanges" style="display:none">
           <div id="adminExList" class="admin-list"></div>
+        </div>
+
+        <!-- Tab 4: Customer Reviews -->
+        <div id="tab-reviews" style="display:none">
+          <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:16px">
+            <h3 style="font-size:15.5px;margin-bottom:10px">➕ Add Verified Customer Review</h3>
+            <div class="form-grid">
+              <div class="form-field"><label>Customer Name *</label><input id="arName" placeholder="e.g. Rahul Das"></div>
+              <div class="form-field"><label>Rating</label><select id="arRating"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select></div>
+              <div class="form-field"><label>City / Village</label><input id="arCity" placeholder="e.g. Gohpur"></div>
+              <div class="form-field"><label>Vehicle Bought</label><input id="arVehicle" placeholder="e.g. Hero Splendor+"></div>
+              <div class="form-field full"><label>Review *</label><textarea id="arText" rows="2" placeholder="Customer feedback..."></textarea></div>
+            </div>
+            <button type="button" class="btn-submit green" onclick="addAdminReview()">Publish Review</button>
+          </div>
+          <div id="adminRevList" class="admin-list"></div>
         </div>
       </div>
     </div>
@@ -847,7 +1051,8 @@ let site = {
   heroTitle: "Buy & Exchange Used Bikes, Scooters & Cars",
   heroSub: "Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value & home delivery.",
   offerTitle: "New Year Bumper Offer",
-  offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking"
+  offerText: "Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking",
+  wheelPrizes: "Free Helmet, ₹500 Off, Free 1st Service, ₹1,000 Off, ₹2,000 Exchange Bonus, Free Polish & Wash"
 };
 let cart = [];
 let payMethod = "COD";
@@ -1388,7 +1593,9 @@ function switchAdminTab(tab){
   document.getElementById("tab-vehicles").style.display = tab === "vehicles" ? "block" : "none";
   document.getElementById("tab-settings").style.display = tab === "settings" ? "block" : "none";
   document.getElementById("tab-exchanges").style.display = tab === "exchanges" ? "block" : "none";
+  document.getElementById("tab-reviews").style.display = tab === "reviews" ? "block" : "none";
   if (tab === "exchanges") loadAdminExchanges();
+  if (tab === "reviews") loadAdminReviews();
 }
 
 function renderAdminVehicles(){
@@ -1655,6 +1862,7 @@ function fillSettingsForm(){
   document.getElementById("sHeroSub").value = site.heroSub || "";
   document.getElementById("sOfferTitle").value = site.offerTitle || "";
   document.getElementById("sOfferText").value = site.offerText || "";
+  document.getElementById("sWheelPrizes").value = site.wheelPrizes || "";
   document.getElementById("sLogoText").value = site.logoText || "MN";
   logoDraft = site.logoImg || "";
   document.getElementById("sLogoUrl").value = (logoDraft && !logoDraft.startsWith("data:")) ? logoDraft : "";
@@ -1679,6 +1887,7 @@ async function saveSettings(){
     heroSub: document.getElementById("sHeroSub").value.trim(),
     offerTitle: document.getElementById("sOfferTitle").value.trim(),
     offerText: document.getElementById("sOfferText").value.trim(),
+    wheelPrizes: document.getElementById("sWheelPrizes").value.trim(),
     logoText: (document.getElementById("sLogoText").value.trim() || "MN").toUpperCase(),
     logoImg: logoDraft
   };
@@ -1986,9 +2195,333 @@ function startNy2027(){
   }
   ny27Raf = requestAnimationFrame(frame);
 }
+/* Theme: Dark / Light Mode */
+function applyTheme(t){
+  const dark = t === "dark";
+  if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = dark ? "☀️" : "🌙";
+}
+function initTheme(){
+  let saved = "light";
+  try { saved = localStorage.getItem("mn_theme") || "light"; } catch (e) {}
+  applyTheme(saved);
+}
+function toggleTheme(){
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  try { localStorage.setItem("mn_theme", next); } catch (e) {}
+  applyTheme(next);
+}
+
+/* New Year 2027 Countdown Timer (IST) */
+function startNewYearCountdown(){
+  const target = Date.parse("2027-01-01T00:00:00+05:30");
+  function pad(n){ return String(n).padStart(2, "0"); }
+  function tick(){
+    const box = document.getElementById("nyCountdown");
+    const grid = document.getElementById("cdGrid");
+    const head = document.getElementById("cdHeadline");
+    if (!box || !grid || !head) return;
+    const diff = target - Date.now();
+    if (diff <= 0) {
+      head.textContent = "Live Now!";
+      grid.outerHTML = '<div class="ny-cd-live" id="cdGrid">🎉 Happy New Year 2027! 🎊</div>';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    const dEl = document.getElementById("cdDays");
+    const hEl = document.getElementById("cdHours");
+    const mEl = document.getElementById("cdMins");
+    const sEl = document.getElementById("cdSecs");
+    if (dEl) dEl.textContent = pad(d);
+    if (hEl) hEl.textContent = pad(h);
+    if (mEl) mEl.textContent = pad(m);
+    if (sEl) sEl.textContent = pad(s);
+    head.textContent = d > 0 ? (d + " Din Baki!") : "Aji Rati 12 Baje!";
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* Customer Reviews */
+let revRating = 5;
+function setRevStar(n){
+  revRating = n;
+  document.querySelectorAll("#revStarPicker .star-btn").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.r) <= n);
+  });
+}
+function openReviewModal(){
+  setRevStar(5);
+  document.getElementById("revName").value = "";
+  document.getElementById("revCity").value = "";
+  document.getElementById("revVehicle").value = "";
+  document.getElementById("revText").value = "";
+  openModal("reviewModal");
+}
+function starsText(n){
+  const r = Math.min(5, Math.max(1, Math.round(Number(n) || 5)));
+  return "★".repeat(r) + "☆".repeat(5 - r);
+}
+function renderPublicReviews(list){
+  const grid = document.getElementById("reviewsGrid");
+  const empty = document.getElementById("reviewsEmpty");
+  const avgEl = document.getElementById("revAvg");
+  if (!grid || !empty || !avgEl) return;
+  if (!Array.isArray(list) || !list.length) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    avgEl.style.display = "none";
+    return;
+  }
+  empty.style.display = "none";
+  const avg = list.reduce((s, r) => s + (Number(r.rating) || 5), 0) / list.length;
+  avgEl.textContent = "★ " + avg.toFixed(1) + " / 5 (" + list.length + ")";
+  avgEl.style.display = "inline-flex";
+  grid.innerHTML = list.map(r =>
+    '<div class="review-card">' +
+      '<div class="review-stars">' + starsText(r.rating) + '</div>' +
+      '<div class="review-text">"' + esc(r.text) + '"</div>' +
+      '<div class="review-meta">' +
+        '<div><b>' + esc(r.name) + '</b><span>' + esc([r.city, r.date].filter(Boolean).join(" • ")) + '</span></div>' +
+        (r.vehicle ? '<span class="review-veh">' + esc(r.vehicle) + '</span>' : '') +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+async function loadPublicReviews(){
+  try {
+    const res = await fetch("/api/reviews");
+    if (res.ok) renderPublicReviews(await res.json());
+  } catch (e) {}
+}
+async function submitCustomerReview(){
+  const name = document.getElementById("revName").value.trim();
+  const city = document.getElementById("revCity").value.trim();
+  const vehicle = document.getElementById("revVehicle").value.trim();
+  const text = document.getElementById("revText").value.trim();
+  if (!name || !text) { alert("Please enter your name and review."); return; }
+  try {
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, city, vehicle, text, rating: revRating })
+    });
+    if (!res.ok) throw new Error("Failed");
+    closeModal("reviewModal");
+    showToast("Thank you! Your review will appear after admin approval.");
+  } catch (e) {
+    alert("Could not submit review. Please try again.");
+  }
+}
+async function loadAdminReviews(){
+  const box = document.getElementById("adminRevList");
+  if (!box) return;
+  box.innerHTML = '<div style="color:var(--muted);padding:12px">Loading reviews...</div>';
+  try {
+    const res = await fetch("/api/reviews?all=1", { headers: { "X-Admin-Password": adminPass } });
+    if (res.status === 401) { adminLogout(); return; }
+    const list = await res.json();
+    if (!list.length) {
+      box.innerHTML = '<div style="color:var(--muted);padding:12px">No reviews yet. Add your first verified customer review above!</div>';
+      return;
+    }
+    box.innerHTML = list.map(r =>
+      '<div class="arow" style="align-items:flex-start">' +
+        '<div class="arow-info">' +
+          '<b>' + esc(r.name) + ' • ' + starsText(r.rating) + (r.approved ? ' <span style="color:#16a34a;font-size:11.5px">(Approved)</span>' : ' <span style="color:#d97706;font-size:11.5px">(Pending)</span>') + '</b>' +
+          '<small>' + esc(r.text) + '</small><br>' +
+          '<small>' + esc([r.vehicle, r.city, r.date].filter(Boolean).join(" • ")) + '</small>' +
+        '</div>' +
+        '<div class="arow-btns" style="flex-direction:column">' +
+          '<button class="abtn ok" onclick="toggleReviewApprove(\\'' + esc(r.id) + '\\',' + (r.approved ? 'false' : 'true') + ')">' + (r.approved ? 'Hide' : 'Approve') + '</button>' +
+          '<button class="abtn del" onclick="deleteAdminReview(\\'' + esc(r.id) + '\\')">Delete</button>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+  } catch (e) {
+    box.innerHTML = '<div style="color:var(--accent);padding:12px">Failed to load reviews.</div>';
+  }
+}
+async function addAdminReview(){
+  const name = document.getElementById("arName").value.trim();
+  const rating = Number(document.getElementById("arRating").value) || 5;
+  const city = document.getElementById("arCity").value.trim();
+  const vehicle = document.getElementById("arVehicle").value.trim();
+  const text = document.getElementById("arText").value.trim();
+  if (!name || !text) { alert("Customer name and review are required."); return; }
+  const res = await fetch("/api/reviews", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ name, rating, city, vehicle, text, approved: true })
+  });
+  if (res.status === 401) { adminLogout(); return; }
+  if (res.ok) {
+    document.getElementById("arName").value = "";
+    document.getElementById("arCity").value = "";
+    document.getElementById("arVehicle").value = "";
+    document.getElementById("arText").value = "";
+    showToast("Review published!");
+    loadAdminReviews();
+    loadPublicReviews();
+  }
+}
+async function toggleReviewApprove(id, approved){
+  const res = await fetch("/api/reviews", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ id, approved })
+  });
+  if (res.status === 401) { adminLogout(); return; }
+  if (res.ok) {
+    showToast(approved ? "Review approved!" : "Review hidden.");
+    loadAdminReviews();
+    loadPublicReviews();
+  }
+}
+async function deleteAdminReview(id){
+  if (!confirm("Delete this review?")) return;
+  const res = await fetch("/api/reviews", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", "X-Admin-Password": adminPass },
+    body: JSON.stringify({ id })
+  });
+  if (res.status === 401) { adminLogout(); return; }
+  if (res.ok) {
+    showToast("Review deleted.");
+    loadAdminReviews();
+    loadPublicReviews();
+  }
+}
+
+/* Spin & Win Wheel */
+const WHEEL_COLORS = ["#e53935", "#f59e0b", "#16a34a", "#2563eb", "#9333ea", "#ea580c", "#0d9488", "#db2777"];
+let wheelAngle = 0;
+let wheelSpinning = false;
+let wheelWin = null;
+function getWheelPrizes(){
+  const raw = String(site.wheelPrizes || "").split(",").map(s => s.trim()).filter(Boolean);
+  return raw.length >= 2 ? raw.slice(0, 10) : ["Free Helmet", "₹500 Off", "Free 1st Service", "₹1,000 Off", "₹2,000 Exchange Bonus", "Free Polish & Wash"];
+}
+function drawSpinWheel(ang){
+  const cv = document.getElementById("spinCanvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const prizes = getWheelPrizes();
+  const n = prizes.length;
+  const arc = (Math.PI * 2) / n;
+  const cx = cv.width / 2, cy = cv.height / 2, r = cx - 4;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < n; i++) {
+    const start = ang + i * arc;
+    const end = start + arc;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 16px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    const label = prizes[i].length > 18 ? prizes[i].slice(0, 17) + "…" : prizes[i];
+    ctx.fillText(label, r - 18, 6);
+    ctx.restore();
+  }
+}
+function showWheelResult(win){
+  wheelWin = win;
+  const box = document.getElementById("spinResult");
+  const btn = document.getElementById("spinBtn");
+  if (!box) return;
+  document.getElementById("spinWinTitle").textContent = "🎉 You Won: " + win.prize + "!";
+  document.getElementById("spinWinText").textContent = "Show or send this offer code on WhatsApp when you buy or exchange a vehicle at " + (site.shopName || "MN BIKE HUB") + ".";
+  document.getElementById("spinWinCode").textContent = "CODE: " + win.code;
+  box.style.display = "block";
+  if (btn) { btn.disabled = true; btn.textContent = "DONE"; }
+}
+function openSpinWheel(){
+  openModal("spinModal");
+  drawSpinWheel(wheelAngle);
+  try {
+    const saved = localStorage.getItem("mn_wheel_win");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.prize && parsed.code) {
+        showWheelResult(parsed);
+        return;
+      }
+    }
+  } catch (e) {}
+  const btn = document.getElementById("spinBtn");
+  const res = document.getElementById("spinResult");
+  if (btn) { btn.disabled = false; btn.textContent = "SPIN"; }
+  if (res) res.style.display = "none";
+}
+function doSpinWheel(){
+  if (wheelSpinning) return;
+  try {
+    if (localStorage.getItem("mn_wheel_win")) return;
+  } catch (e) {}
+  const prizes = getWheelPrizes();
+  const n = prizes.length;
+  const arc = (Math.PI * 2) / n;
+  const winIdx = Math.floor(Math.random() * n);
+  // Pointer is at top (-PI/2); compute angle so center of winIdx aligns with -PI/2
+  const sliceCenter = winIdx * arc + arc / 2;
+  const targetMod = (-Math.PI / 2 - sliceCenter) % (Math.PI * 2);
+  const currentMod = wheelAngle % (Math.PI * 2);
+  let delta = targetMod - currentMod;
+  while (delta < 0) delta += Math.PI * 2;
+  const totalSpin = Math.PI * 2 * 6 + delta;
+  const startAngle = wheelAngle;
+  const duration = 4200;
+  const t0 = performance.now();
+  wheelSpinning = true;
+  const btn = document.getElementById("spinBtn");
+  if (btn) btn.disabled = true;
+
+  function step(now){
+    const p = Math.min(1, (now - t0) / duration);
+    const ease = 1 - Math.pow(1 - p, 3);
+    wheelAngle = startAngle + totalSpin * ease;
+    drawSpinWheel(wheelAngle);
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      wheelSpinning = false;
+      const code = "MNBH-" + (1000 + Math.floor(Math.random() * 9000));
+      const win = { prize: prizes[winIdx], code };
+      try { localStorage.setItem("mn_wheel_win", JSON.stringify(win)); } catch (e) {}
+      showWheelResult(win);
+      showToast("🎉 Congratulations! You won " + win.prize + "!");
+    }
+  }
+  requestAnimationFrame(step);
+}
+function claimWheelOffer(){
+  if (!wheelWin) return;
+  const msg = "Hi " + (site.shopName || "MN BIKE HUB") + "! I spun the lucky wheel and won: " + wheelWin.prize + "\\nOffer Code: " + wheelWin.code + "\\nPlease share details to claim it.";
+  window.open("https://wa.me/" + site.whatsapp + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+initTheme();
+startNewYearCountdown();
 startNy2027();
 
 initData();
+loadPublicReviews();
 </script>
 </body>
 </html>`;
@@ -2021,7 +2554,7 @@ export default {
         const allowed = [
           "shopName", "tagline", "city", "address", "phone", "whatsapp", "email", "upi",
           "topbarText", "heroTitle", "heroSub", "offerTitle", "offerText",
-          "logoText", "logoImg"
+          "logoText", "logoImg", "wheelPrizes"
         ];
         const next = { ...current, contactMigrated2026: true };
         for (const k of allowed) {
@@ -2110,6 +2643,68 @@ export default {
         let list = (await env.MN_KV.get("exchanges", "json")) || [];
         list = list.filter(e => String(e.id) !== String(id));
         await env.MN_KV.put("exchanges", JSON.stringify(list));
+        return jsonResponse({ ok: true });
+      }
+
+      // Reviews GET (public returns approved only; admin with ?all=1 returns all)
+      if (url.pathname === "/api/reviews" && request.method === "GET") {
+        const list = (await env.MN_KV.get("reviews", "json")) || [];
+        const all = Array.isArray(list) ? list : [];
+        if (url.searchParams.get("all") === "1") {
+          if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+          return jsonResponse(all);
+        }
+        return jsonResponse(all.filter(r => r && r.approved === true));
+      }
+
+      // Reviews POST (customer submission is pending; admin can publish immediately)
+      if (url.pathname === "/api/reviews" && request.method === "POST") {
+        const d = await request.json();
+        const name = String(d.name || "").trim().slice(0, 60);
+        const text = String(d.text || "").trim().slice(0, 500);
+        const vehicle = String(d.vehicle || "").trim().slice(0, 80);
+        const city = String(d.city || "").trim().slice(0, 60);
+        const rating = Math.min(5, Math.max(1, Math.round(Number(d.rating) || 5)));
+        if (!name || !text) return jsonResponse({ error: "Name and review are required" }, 400);
+        const isAdmin = await isAuthorized(request, env);
+        const approved = isAdmin && d.approved === true;
+        const list = (await env.MN_KV.get("reviews", "json")) || [];
+        const item = {
+          id: String(Date.now() + "-" + Math.floor(Math.random() * 1000)),
+          name,
+          text,
+          vehicle,
+          city,
+          rating,
+          approved,
+          date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+        };
+        list.unshift(item);
+        await env.MN_KV.put("reviews", JSON.stringify(list));
+        return jsonResponse({ ok: true, review: item });
+      }
+
+      // Reviews PUT (admin approve/unapprove)
+      if (url.pathname === "/api/reviews" && request.method === "PUT") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const d = await request.json();
+        const id = String(d.id || "");
+        if (!id) return jsonResponse({ error: "Review id required" }, 400);
+        const list = (await env.MN_KV.get("reviews", "json")) || [];
+        const idx = list.findIndex(r => String(r.id) === id);
+        if (idx === -1) return jsonResponse({ error: "Review not found" }, 404);
+        list[idx] = { ...list[idx], approved: Boolean(d.approved) };
+        await env.MN_KV.put("reviews", JSON.stringify(list));
+        return jsonResponse({ ok: true, review: list[idx] });
+      }
+
+      // Reviews DELETE (admin)
+      if (url.pathname === "/api/reviews" && request.method === "DELETE") {
+        if (!(await isAuthorized(request, env))) return jsonResponse({ error: "Unauthorized" }, 401);
+        const { id } = await request.json();
+        let list = (await env.MN_KV.get("reviews", "json")) || [];
+        list = list.filter(r => String(r.id) !== String(id));
+        await env.MN_KV.put("reviews", JSON.stringify(list));
         return jsonResponse({ ok: true });
       }
 
