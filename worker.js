@@ -116,8 +116,13 @@ button,input,select,textarea{font:inherit}
 a{color:inherit;text-decoration:none}
 
 /* Announcement bar */
-.topbar{background:var(--dark);color:#fff;font-size:12.5px;font-weight:600;padding:8px 16px;text-align:center;letter-spacing:.1px}
-.topbar span.dot{color:var(--orange);margin:0 8px}
+.topbar{background:var(--dark);color:#fff;font-size:12.5px;font-weight:600;padding:8px 0;overflow:hidden;white-space:nowrap;letter-spacing:.1px}
+.topbar-track{display:inline-flex;align-items:center;width:max-content;animation:topbarScroll 22s linear infinite;will-change:transform}
+.topbar:hover .topbar-track{animation-play-state:paused}
+.topbar-item{display:inline-flex;align-items:center;padding:0 28px;gap:8px}
+.topbar-gold{color:#fbbf24}
+.topbar-dot{color:var(--orange);font-size:13px}
+@keyframes topbarScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
 /* Sticky Header */
 .site-header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.04)}
@@ -326,7 +331,18 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 
-<div class="topbar" id="topbarText">EXCHANGE OFFER: Exchange your old bike/scooty &amp; get extra Rs.5,000 discount</div>
+<div class="topbar" id="topbarText">
+  <div class="topbar-track">
+    <span class="topbar-item"><span class="topbar-gold">🎉 Happy New Year 2027!</span> Wishing you a joyful &amp; prosperous year ahead from MN BIKE HUB ✨</span>
+    <span class="topbar-dot">●</span>
+    <span class="topbar-item"><span class="topbar-gold">🎉 নৱবৰ্ষ ২০২৭-ৰ আন্তৰিক শুভেচ্ছা!</span> আপোনাৰ নতুন বছৰ সুখ, শান্তি আৰু সমৃদ্ধিৰে ভৰি পৰক — MN BIKE HUB ✨</span>
+    <span class="topbar-dot">●</span>
+    <span class="topbar-item" aria-hidden="true"><span class="topbar-gold">🎉 Happy New Year 2027!</span> Wishing you a joyful &amp; prosperous year ahead from MN BIKE HUB ✨</span>
+    <span class="topbar-dot" aria-hidden="true">●</span>
+    <span class="topbar-item" aria-hidden="true"><span class="topbar-gold">🎉 নৱবৰ্ষ ২০২৭-ৰ আন্তৰিক শুভেচ্ছা!</span> আপোনাৰ নতুন বছৰ সুখ, শান্তি আৰু সমৃদ্ধিৰে ভৰি পৰক — MN BIKE HUB ✨</span>
+    <span class="topbar-dot" aria-hidden="true">●</span>
+  </div>
+</div>
 
 <header class="site-header">
   <div class="header-inner">
@@ -771,7 +787,8 @@ function applySiteSettings(){
   document.getElementById("logoBadge").textContent = first.slice(0, 2).toUpperCase();
   document.getElementById("headerShopName").innerHTML = esc(first) + (rest ? " <span>" + esc(rest) + "</span>" : "");
   document.getElementById("headerCity").textContent = site.city || "";
-  document.getElementById("topbarText").textContent = site.topbarText || "";
+  // Keep the scrolling English + Assamese Happy New Year 2027 marquee intact
+  // document.getElementById("topbarText").textContent = site.topbarText || "";
   document.getElementById("heroTitle").textContent = site.heroTitle || "";
   document.getElementById("heroSub").textContent = site.heroSub || "";
   document.getElementById("offerTitle").textContent = site.offerTitle || "";
