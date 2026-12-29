@@ -110,6 +110,9 @@ const APP_HTML = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MN BIKE HUB - Used Bikes, Scooters &amp; Cars in Gohpur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f4f5f7;
@@ -355,13 +358,14 @@ a{color:inherit;text-decoration:none}
 .toast{position:fixed;top:76px;right:16px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-lg);z-index:200;display:none}
 
 /* Countdown Timer (Hero Card) */
-.ny-cd{margin:10px 0 12px;padding:11px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.35)}
-.ny-cd-head{font-size:12px;font-weight:800;color:#fde68a;margin-bottom:8px;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ny-cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.ny-cd-box{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:7px 4px;text-align:center}
-.ny-cd-num{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums}
-.ny-cd-lbl{display:block;font-size:10px;color:#fcd34d;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-.ny-cd-live{font-size:15px;font-weight:900;color:#fbbf24;text-align:center;padding:6px 0}
+.ny-cd{margin:12px 0 14px;padding:16px 14px;border-radius:14px;background:linear-gradient(145deg,rgba(15,10,32,.55),rgba(0,0,0,.38));border:1px solid rgba(251,191,36,.48);box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 0 18px rgba(251,191,36,.08)}
+.ny-cd-head{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:14px;font-weight:700;color:#fde68a;margin-bottom:12px;letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ny-cd-head #cdHeadline{font-family:'Cinzel','Playfair Display',Georgia,serif;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fef08a}
+.ny-cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ny-cd-box{background:rgba(255,255,255,.1);border:1px solid rgba(251,191,36,.3);border-radius:10px;padding:12px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.ny-cd-num{display:block;font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:clamp(26px,5.6vw,34px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fffdf0 0%,#fde68a 52%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px rgba(245,158,11,.35))}
+.ny-cd-lbl{display:block;font-family:'Cinzel',Georgia,serif;font-size:11px;color:#fde68a;font-weight:700;text-transform:uppercase;letter-spacing:1.1px;margin-top:5px}
+.ny-cd-live{font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:20px;font-weight:900;color:#fbbf24;text-align:center;padding:10px 0;letter-spacing:.6px}
 
 /* Spin & Win Button + Modal */
 .hero-cta.gold{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;box-shadow:0 6px 18px rgba(245,158,11,.35)}
@@ -490,9 +494,9 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
 .ny27-overlay.ny27-hide{opacity:0;visibility:hidden;pointer-events:none}
 #ny27Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .ny27-content{position:relative;z-index:2;max-width:680px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 20px;border-radius:28px;background:rgba(8,10,24,.34);backdrop-filter:blur(4px);border:1px solid rgba(251,191,36,.28);box-shadow:0 0 60px rgba(245,158,11,.16),inset 0 0 30px rgba(255,215,0,.06);animation:ny27Pop .7s cubic-bezier(.16,.95,.3,1.2) both}
-.ny27-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(253,224,71,.48);color:#fde68a;font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;text-shadow:0 0 12px rgba(251,191,36,.5)}
-.ny27-title{margin:0;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:1.05;letter-spacing:1.5px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 22%,#f59e0b 45%,#fff8dc 55%,#fbbf24 78%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,.65)) drop-shadow(0 4px 24px rgba(245,158,11,.45));animation:ny27Shimmer 3.2s linear infinite}
-.ny27-sub{margin:0;font-size:clamp(15px,3.6vw,21px);font-weight:700;color:#fef3c7;letter-spacing:.4px;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 16px rgba(251,191,36,.28);line-height:1.4}
+.ny27-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(253,224,71,.48);color:#fde68a;font-family:'Cinzel',Georgia,serif;font-size:12px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;text-shadow:0 0 12px rgba(251,191,36,.5)}
+.ny27-title{margin:0;font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:1.08;letter-spacing:2.5px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 22%,#f59e0b 45%,#fff8dc 55%,#fbbf24 78%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,.65)) drop-shadow(0 4px 24px rgba(245,158,11,.45));animation:ny27Shimmer 3.2s linear infinite}
+.ny27-sub{margin:0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(16px,3.8vw,22px);font-weight:700;color:#fef3c7;letter-spacing:.6px;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 16px rgba(251,191,36,.28);line-height:1.4}
 .ny27-divider{width:92px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#fbbf24,#fef08a,#fbbf24,transparent);margin:2px 0;box-shadow:0 0 14px rgba(251,191,36,.65)}
 .ny27-prog{margin-top:10px;width:min(240px,78%);height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
 .ny27-prog span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fef08a,#fbbf24);border-radius:999px;transform-origin:left;animation:ny27Prog 4.5s linear forwards}
@@ -593,8 +597,8 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
           <span id="cdHeadline">Loading...</span>
         </div>
         <div class="ny-cd-grid" id="cdGrid">
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdDays">00</span><span class="ny-cd-lbl">Din</span></div>
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdHours">00</span><span class="ny-cd-lbl">Ghonta</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdDays">00</span><span class="ny-cd-lbl">Days</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" id="cdHours">00</span><span class="ny-cd-lbl">Hours</span></div>
           <div class="ny-cd-box"><span class="ny-cd-num" id="cdMins">00</span><span class="ny-cd-lbl">Min</span></div>
           <div class="ny-cd-box"><span class="ny-cd-num" id="cdSecs">00</span><span class="ny-cd-lbl">Sec</span></div>
         </div>
@@ -2241,7 +2245,7 @@ function startNewYearCountdown(){
     if (hEl) hEl.textContent = pad(h);
     if (mEl) mEl.textContent = pad(m);
     if (sEl) sEl.textContent = pad(s);
-    head.textContent = d > 0 ? (d + " Din Baki!") : "Aji Rati 12 Baje!";
+    head.textContent = d > 0 ? (d + (d === 1 ? " Day Left!" : " Days Left!")) : "Tonight at 12 AM!";
   }
   tick();
   setInterval(tick, 1000);
