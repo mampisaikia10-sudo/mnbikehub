@@ -186,6 +186,24 @@ const SEED_BIKES_50 = [
   { id: "seed50-50", name: "Yamaha MT 15", brand: "Yamaha", year: 2022, price: 108000, oldP: 118000, cat: "bike", km: 14700, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Streetfighter • Single ABS", verified: true, status: "Available", photo: wmImg("2018_Yamaha_MT-15.jpg") }
 ];
 
+const SEED_CARS_15 = [
+  { id: "seedcar15-01", name: "Maruti Swift VXI (White)", brand: "Maruti Suzuki", year: 2019, price: 345000, oldP: 0, cat: "car", km: 45000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • White • Well Maintained • All Papers OK", verified: true, status: "Available", photo: wmImg("2019_Suzuki_Swift_GL_hatchback.jpg") },
+  { id: "seedcar15-02", name: "Maruti Alto 800 LXI (Silver)", brand: "Maruti Suzuki", year: 2018, price: 155000, oldP: 0, cat: "car", km: 52000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Silver • Great Mileage • All Papers OK", verified: true, status: "Available", photo: wmImg("Alto800.jpg") },
+  { id: "seedcar15-03", name: "Maruti WagonR VXI (Grey)", brand: "Maruti Suzuki", year: 2020, price: 310000, oldP: 0, cat: "car", km: 38000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Grey • Spacious Cabin • Service Done", verified: true, status: "Available", photo: wmImg("Maruti_Wagon_R_Front.JPG") },
+  { id: "seedcar15-04", name: "Hyundai i10 Magna (Red)", brand: "Hyundai", year: 2017, price: 195000, oldP: 0, cat: "car", km: 60000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Red • Smooth Engine • Clean Interior", verified: true, status: "Available", photo: wmImg("2010_Hyundai_i10_Comfort_-_1248cc_1.2_(85PS)_Petrol_-_Electric_Red_-_12-12-2023,_Front_Left.jpg") },
+  { id: "seedcar15-05", name: "Hyundai i20 Sportz (Blue)", brand: "Hyundai", year: 2019, price: 380000, oldP: 0, cat: "car", km: 42000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Blue • Premium Hatchback • Verified", verified: true, status: "Available", photo: wmImg("Hyundai_i20_112301.jpg") },
+  { id: "seedcar15-06", name: "Maruti Baleno Delta (White)", brand: "Maruti Suzuki", year: 2021, price: 450000, oldP: 0, cat: "car", km: 30000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • White • Low KM • Well Maintained", verified: true, status: "Available", photo: wmImg("2019_Suzuki_Baleno_1.4_(Indonesia)_front_view.jpg") },
+  { id: "seedcar15-07", name: "Tata Tiago XZ (Orange)", brand: "Tata", year: 2018, price: 230000, oldP: 0, cat: "car", km: 48000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Orange • Solid Build • All Papers OK", verified: true, status: "Available", photo: wmImg("TATA_MOTORS_TIAGO.jpg") },
+  { id: "seedcar15-08", name: "Maruti Dzire VXI (Silver)", brand: "Maruti Suzuki", year: 2019, price: 395000, oldP: 0, cat: "car", km: 55000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Silver • Family Sedan • Fresh Service", verified: true, status: "Available", photo: wmImg("Maruti_Suzuki_Dzire_VXi_VVT_(front).JPG") },
+  { id: "seedcar15-09", name: "Maruti Alto K10 (Red)", brand: "Maruti Suzuki", year: 2020, price: 250000, oldP: 0, cat: "car", km: 35000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Red • Peppy Engine • Low KM", verified: true, status: "Available", photo: wmImg("Suzuki_Alto_K10_GLX_2016.jpg") },
+  { id: "seedcar15-10", name: "Hyundai Grand i10 (White)", brand: "Hyundai", year: 2018, price: 275000, oldP: 0, cat: "car", km: 50000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • White • Comfortable Drive • Verified", verified: true, status: "Available", photo: wmImg("20141018_Hyundai_Grand_i10_01.jpg") },
+  { id: "seedcar15-11", name: "Maruti Celerio VXI (Grey)", brand: "Maruti Suzuki", year: 2019, price: 285000, oldP: 0, cat: "car", km: 40000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Grey • Easy City Drive • High Mileage", verified: true, status: "Available", photo: wmImg("Maruti_Suzuki_-_Celerio_VXi_-_WB_06_P_2535_-_Kolkata_20170915133425.jpg") },
+  { id: "seedcar15-12", name: "Renault Kwid RXT (Yellow)", brand: "Renault", year: 2020, price: 220000, oldP: 0, cat: "car", km: 32000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Yellow • SUV-Inspired Look • Low KM", verified: true, status: "Available", photo: wmImg("Renault_Kwid_(53343921273).jpg") },
+  { id: "seedcar15-13", name: "Tata Nexon XM (Blue)", brand: "Tata", year: 2020, price: 510000, oldP: 0, cat: "car", km: 38000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Blue • 5-Star Safety SUV • Well Kept", verified: true, status: "Available", photo: wmImg("Tata_Nexon_Blue_Dual_Tone.jpg") },
+  { id: "seedcar15-14", name: "Maruti Ertiga VXI (White)", brand: "Maruti Suzuki", year: 2018, price: 540000, oldP: 0, cat: "car", km: 65000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • White • 7-Seater MPV • All Papers OK", verified: true, status: "Available", photo: wmImg("2024_Suzuki_Ertiga_1.5_GLX_Hybrid_in_Snow_White_Pearl,_front_right,_06-16-2024.jpg") },
+  { id: "seedcar15-15", name: "Hyundai Creta SX (Black)", brand: "Hyundai", year: 2019, price: 710000, oldP: 0, cat: "car", km: 48000, fuel: "Petrol", trans: "Manual", owner: "1st Owner", loc: "Gohpur, Assam", desc: "Condition: Good • Black • Feature-Packed SUV • Verified", verified: true, status: "Available", photo: wmImg("Moscow,_Hyundai_Creta_(GS)_black,_Sept_2025_02.jpg") }
+];
+
 const APP_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -2760,7 +2778,7 @@ export default {
         return jsonResponse({ ok: true, settings: publicSettings(next) });
       }
 
-      // Products GET (append 50 seed bikes ONCE below existing KV bikes without deleting any existing bike)
+      // Products GET (append 50 seed bikes and 15 seed cars ONCE without deleting any existing bike/scooty/car)
       if (url.pathname === "/api/products" && request.method === "GET") {
         let list = (await env.MN_KV.get("products", "json")) || [];
         if (!Array.isArray(list)) list = [];
@@ -2773,6 +2791,16 @@ export default {
             await env.MN_KV.put("products", JSON.stringify(list));
           }
           await env.MN_KV.put("seed_50_bikes_v1", "1");
+        }
+        const seededCars15 = await env.MN_KV.get("seed_15_cars_v1");
+        if (!seededCars15) {
+          const existingIds = new Set(list.map(p => String(p && p.id)));
+          const toAddCars = SEED_CARS_15.filter(c => !existingIds.has(String(c.id)));
+          if (toAddCars.length) {
+            list = [...list, ...toAddCars];
+            await env.MN_KV.put("products", JSON.stringify(list));
+          }
+          await env.MN_KV.put("seed_15_cars_v1", "1");
         }
         return jsonResponse(list.map(normalizeProduct));
       }
