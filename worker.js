@@ -215,27 +215,27 @@ const APP_HTML = `<!DOCTYPE html>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f7;
-  --surface:#ffffff;
-  --surface-alt:#f9fafb;
-  --border:#e5e7eb;
-  --border-strong:#d1d5db;
-  --text:#111827;
-  --muted:#6b7280;
-  --accent:#e53935;
-  --accent-dark:#c62828;
-  --accent-soft:#fef2f2;
-  --orange:#ff6d00;
+  --bg:#000000;
+  --surface:rgba(12,12,16,.86);
+  --surface-alt:rgba(24,20,12,.88);
+  --border:rgba(251,191,36,.28);
+  --border-strong:rgba(251,191,36,.48);
+  --text:#fde68a;
+  --muted:#d4af37;
+  --accent:#fbbf24;
+  --accent-dark:#d97706;
+  --accent-soft:rgba(251,191,36,.14);
+  --orange:#f59e0b;
   --green:#16a34a;
-  --green-soft:#f0fdf4;
-  --dark:#1a1d21;
+  --green-soft:rgba(22,163,74,.16);
+  --dark:#050507;
   --radius:12px;
-  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
-  --shadow-lg:0 10px 30px rgba(0,0,0,.10);
+  --shadow:0 2px 10px rgba(0,0,0,.6);
+  --shadow-lg:0 12px 32px rgba(0,0,0,.8);
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,Arial,sans-serif}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);line-height:1.45;padding-bottom:84px}
+html{scroll-behavior:smooth;background:#000000}
+body{background:#000000;color:var(--text);line-height:1.45;padding-bottom:84px;min-height:100vh;overflow-x:hidden}
 button,input,select,textarea{font:inherit}
 a{color:inherit;text-decoration:none}
 
@@ -592,40 +592,42 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
   .footer-inner{grid-template-columns:1fr}
   .arow{flex-wrap:wrap}
 }
-/* Happy New Year 2027 Full-Screen Celebration Splash */
-.ny27-overlay{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 38%,#1b1035 0%,#0b0d1f 52%,#04050c 100%);display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:hidden;opacity:1;transition:opacity .6s ease,visibility .6s ease}
-.ny27-overlay.ny27-hide{opacity:0;visibility:hidden;pointer-events:none}
-#ny27Canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.ny27-content{position:relative;z-index:2;max-width:680px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 20px;border-radius:28px;background:rgba(8,10,24,.34);backdrop-filter:blur(4px);border:1px solid rgba(251,191,36,.28);box-shadow:0 0 60px rgba(245,158,11,.16),inset 0 0 30px rgba(255,215,0,.06);animation:ny27Pop .7s cubic-bezier(.16,.95,.3,1.2) both}
-.ny27-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:rgba(251,191,36,.16);border:1px solid rgba(253,224,71,.48);color:#fde68a;font-family:'Cinzel',Georgia,serif;font-size:12px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;text-shadow:0 0 12px rgba(251,191,36,.5)}
-.ny27-title{margin:0;font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:clamp(34px,9vw,72px);font-weight:900;line-height:1.08;letter-spacing:2.5px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 22%,#f59e0b 45%,#fff8dc 55%,#fbbf24 78%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(251,191,36,.65)) drop-shadow(0 4px 24px rgba(245,158,11,.45));animation:ny27Shimmer 3.2s linear infinite}
-.ny27-sub{margin:0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(16px,3.8vw,22px);font-weight:700;color:#fef3c7;letter-spacing:.6px;text-shadow:0 2px 14px rgba(0,0,0,.75),0 0 16px rgba(251,191,36,.28);line-height:1.4}
-.ny27-divider{width:92px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#fbbf24,#fef08a,#fbbf24,transparent);margin:2px 0;box-shadow:0 0 14px rgba(251,191,36,.65)}
-.ny27-prog{margin-top:10px;width:min(240px,78%);height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
-.ny27-prog span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#fef08a,#fbbf24);border-radius:999px;transform-origin:left;animation:ny27Prog 4.5s linear forwards}
-.ny27-anar-base{position:absolute;bottom:0;width:36px;height:20px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,rgba(255,244,190,.95),rgba(251,146,60,.55) 55%,transparent 80%);filter:blur(3px);pointer-events:none;z-index:1}
-.ny27-anar-left{left:14%;transform:translateX(-50%)}
-.ny27-anar-right{right:14%;transform:translateX(50%)}
+/* Full-Screen Fireworks Background + Happy New Year 2027 MN BIKE HUB Banner */
+#ny27BgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.topbar,.cat-nav,.ny27-banner,.hero,.container,.reviews-section,.site-footer{position:relative;z-index:1}
+.site-header{background:rgba(8,8,10,.92);backdrop-filter:blur(8px)}
+.cat-nav{background:rgba(8,8,10,.88);backdrop-filter:blur(6px)}
+.hbtn,.fgroup select,.fchip{background:rgba(18,18,22,.9);color:var(--text)}
+.hbtn.primary{background:linear-gradient(135deg,#fbbf24,#d97706);color:#000;border-color:#fbbf24}
+.hero{background:transparent;padding:12px 16px 28px}
+.hero-card{background:rgba(10,10,14,.78);border:1px solid rgba(251,191,36,.32)}
+.ny27-banner{padding:28px 16px 18px;text-align:center}
+.ny27-banner-inner{max-width:820px;margin:0 auto;padding:28px 20px;border-radius:22px;background:rgba(0,0,0,.64);border:1px solid rgba(251,191,36,.35);box-shadow:0 0 40px rgba(251,191,36,.12),inset 0 0 24px rgba(251,191,36,.05);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.ny27-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;border-radius:999px;background:rgba(251,191,36,.14);border:1px solid rgba(253,224,71,.48);color:#fde68a;font-family:'Cinzel',Georgia,serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.ny27-title{margin:0;font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:clamp(30px,8vw,64px);font-weight:900;line-height:1.08;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(110deg,#fff3b0 0%,#fbbf24 25%,#f59e0b 50%,#fff8dc 65%,#fbbf24 85%,#fef08a 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(251,191,36,.55));animation:ny27Shimmer 3.2s linear infinite}
+.ny27-brand{margin:0;font-family:'Cinzel',Georgia,serif;font-size:clamp(18px,4.5vw,28px);font-weight:900;letter-spacing:3px;color:#fbbf24;text-shadow:0 0 14px rgba(251,191,36,.4)}
+.ny27-divider{width:96px;height:3px;border-radius:999px;background:linear-gradient(90deg,transparent,#fbbf24,#fef08a,#fbbf24,transparent);box-shadow:0 0 12px rgba(251,191,36,.6)}
+.ny27-cd-wrap{width:100%;max-width:640px;margin-top:6px;padding:16px 14px;border-radius:16px;background:rgba(12,10,4,.75);border:1px solid rgba(251,191,36,.38)}
+.ny27-cd-sub{font-family:'Cinzel',Georgia,serif;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#fde68a;margin-bottom:12px}
+.ny27-cd-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+.ny27-cd-box{flex:1;min-width:0;max-width:128px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:12px 6px;text-align:center}
+.ny27-cd-num{display:block;font-family:'Cinzel','Playfair Display',Georgia,serif;font-size:clamp(24px,6vw,44px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fffdf0 0%,#fde68a 52%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ny27-cd-lbl{display:block;font-family:'Cinzel',Georgia,serif;font-size:clamp(9px,2.2vw,11px);color:#fbbf24;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+.ny27-cd-sep{font-family:'Cinzel',Georgia,serif;font-size:clamp(20px,5vw,36px);font-weight:900;color:#fbbf24;line-height:1;padding-bottom:14px;flex-shrink:0}
 @keyframes ny27Shimmer{0%{background-position:0% center}100%{background-position:220% center}}
-@keyframes ny27Pop{0%{opacity:0;transform:scale(.82) translateY(20px)}100%{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes ny27Prog{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
-@media(max-width:560px){.ny27-content{padding:22px 14px;border-radius:22px}.ny27-anar-left{left:12%}.ny27-anar-right{right:12%}}
+@media(max-width:560px){
+  .ny27-banner{padding:18px 10px 12px}
+  .ny27-banner-inner{padding:20px 12px;border-radius:18px}
+  .ny27-cd-wrap{padding:12px 8px}
+  .ny27-cd-row{gap:4px}
+  .ny27-cd-box{padding:9px 3px;border-radius:9px}
+  .ny27-cd-sep{padding-bottom:12px}
+}
 </style>
 </head>
 <body>
 
-<div class="ny27-overlay" id="ny27Overlay" role="dialog" aria-modal="true" aria-label="Happy New Year 2027 Celebration" onclick="closeNy2027()">
-  <canvas id="ny27Canvas"></canvas>
-  <div class="ny27-anar-base ny27-anar-left" aria-hidden="true"></div>
-  <div class="ny27-anar-base ny27-anar-right" aria-hidden="true"></div>
-  <div class="ny27-content">
-    <div class="ny27-badge">✨ Celebrate 2027 ✨</div>
-    <h1 class="ny27-title">HAPPY NEW YEAR 2027</h1>
-    <div class="ny27-divider"></div>
-    <p class="ny27-sub">MN BIKE HUB - Wishing You A Happy New Year</p>
-    <div class="ny27-prog" aria-hidden="true"><span></span></div>
-  </div>
-</div>
+<canvas id="ny27BgCanvas" aria-hidden="true"></canvas>
 
 <div class="topbar" id="topbarText">
   <div class="topbar-track">
@@ -679,10 +681,31 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
   </div>
 </nav>
 
+<section class="ny27-banner" aria-label="Happy New Year 2027 MN BIKE HUB Countdown">
+  <div class="ny27-banner-inner">
+    <div class="ny27-badge">✨ Celebrate 2027 ✨</div>
+    <h1 class="ny27-title">HAPPY NEW YEAR 2027</h1>
+    <div class="ny27-brand">MN BIKE HUB</div>
+    <div class="ny27-divider"></div>
+    <div class="ny27-cd-wrap" id="nyCountdown">
+      <div class="ny27-cd-sub" id="cdHeadline">Countdown to Jan 1, 2027</div>
+      <div class="ny27-cd-row" id="cdGrid">
+        <div class="ny27-cd-box"><span class="ny27-cd-num" id="cdDays">00</span><span class="ny27-cd-lbl">Days</span></div>
+        <div class="ny27-cd-sep" aria-hidden="true">:</div>
+        <div class="ny27-cd-box"><span class="ny27-cd-num" id="cdHours">00</span><span class="ny27-cd-lbl">Hours</span></div>
+        <div class="ny27-cd-sep" aria-hidden="true">:</div>
+        <div class="ny27-cd-box"><span class="ny27-cd-num" id="cdMins">00</span><span class="ny27-cd-lbl">Minutes</span></div>
+        <div class="ny27-cd-sep" aria-hidden="true">:</div>
+        <div class="ny27-cd-box"><span class="ny27-cd-num" id="cdSecs">00</span><span class="ny27-cd-lbl">Seconds</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="hero">
   <div class="hero-inner">
     <div>
-      <h1 id="heroTitle">Buy &amp; Exchange Used Bikes, Scooters &amp; Cars</h1>
+      <h2 id="heroTitle" style="font-size:clamp(22px,4vw,30px);font-weight:900;letter-spacing:-.5px;line-height:1.15;margin-bottom:8px;color:#fbbf24">Buy &amp; Exchange Used Bikes, Scooters &amp; Cars</h2>
       <p id="heroSub">Handpicked, quality-checked vehicles in Gohpur with transparent pricing, instant exchange value &amp; home delivery.</p>
       <div class="hero-btns">
         <button class="hero-cta red" onclick="document.getElementById('listingsSection').scrollIntoView({behavior:'smooth'})">Browse Inventory</button>
@@ -694,18 +717,6 @@ html[data-theme="dark"] .toast{background:#1e293b;border:1px solid #334155}
     <div class="hero-card">
       <h3 id="offerTitle">New Year Bumper Offer</h3>
       <p id="offerText">Extra Rs.5,000 Exchange Bonus • Delivery Only Fuel Charge • Direct WhatsApp Booking</p>
-      <div class="ny-cd" id="nyCountdown">
-        <div class="ny-cd-head">
-          <span>🎆 New Year 2027 Countdown</span>
-          <span id="cdHeadline">Loading...</span>
-        </div>
-        <div class="ny-cd-grid" id="cdGrid">
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdDays">00</span><span class="ny-cd-lbl">Days</span></div>
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdHours">00</span><span class="ny-cd-lbl">Hours</span></div>
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdMins">00</span><span class="ny-cd-lbl">Min</span></div>
-          <div class="ny-cd-box"><span class="ny-cd-num" id="cdSecs">00</span><span class="ny-cd-lbl">Sec</span></div>
-        </div>
-      </div>
       <div class="trust-grid">
         <div class="trust-item">✅ Quality Checked</div>
         <div class="trust-item">🔄 Easy Exchange</div>
@@ -2110,26 +2121,11 @@ function startSearchPh(){
 }
 startSearchPh();
 
-let ny27Raf = null;
-let ny27Running = false;
-let ny27Timer = null;
-function closeNy2027(){
-  ny27Running = false;
-  if (ny27Timer) { clearTimeout(ny27Timer); ny27Timer = null; }
-  if (ny27Raf) { cancelAnimationFrame(ny27Raf); ny27Raf = null; }
-  const ov = document.getElementById("ny27Overlay");
-  if (ov) ov.classList.add("ny27-hide");
-  document.body.style.overflow = "";
-}
-function startNy2027(){
-  const ov = document.getElementById("ny27Overlay");
-  const cv = document.getElementById("ny27Canvas");
-  if (!ov || !cv) return;
+function startNy2027Fireworks(){
+  const cv = document.getElementById("ny27BgCanvas");
+  if (!cv) return;
   const ctx = cv.getContext("2d");
   if (!ctx) return;
-  document.body.style.overflow = "hidden";
-  ny27Running = true;
-  ny27Timer = setTimeout(closeNy2027, 4500);
 
   let W = 0, H = 0, dpr = 1;
   function resize(){
@@ -2141,177 +2137,106 @@ function startNy2027(){
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resize();
-  window.addEventListener("resize", function(){ if (ny27Running) resize(); });
+  window.addEventListener("resize", resize);
 
-  const fwColors = ["#fbbf24","#fef08a","#f97316","#ef4444","#ec4899","#22d3ee","#4ade80","#ffffff","#a78bfa"];
-  const cfColors = ["#fbbf24","#ef4444","#22d3ee","#4ade80","#f472b6","#fb923c","#ffffff","#c084fc"];
+  // Red, Yellow, Green, Blue, Pink cracker colors
+  const fwColors = ["#ef4444","#facc15","#22c55e","#3b82f6","#ec4899","#ff3b5c","#fde047","#4ade80","#38bdf8","#f472b6"];
   const rockets = [];
   const sparks = [];
-  const anarSparks = [];
-  const confetti = [];
-
-  const cfCount = Math.min(85, Math.max(40, Math.floor(W / 14)));
-  for (let i = 0; i < cfCount; i++) {
-    confetti.push({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      w: 5 + Math.random() * 6,
-      h: 3 + Math.random() * 4,
-      vy: 1.2 + Math.random() * 2.2,
-      vx: (Math.random() - 0.5) * 0.8,
-      ang: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.14,
-      sway: Math.random() * Math.PI * 2,
-      col: cfColors[i % cfColors.length]
-    });
-  }
 
   function spawnBurst(x, y, baseCol, count){
     for (let i = 0; i < count; i++) {
-      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-      const sp = 1.6 + Math.random() * 4.8;
-      const c = Math.random() < 0.25 ? "#fef08a" : (Math.random() < 0.18 ? "#ffffff" : baseCol);
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+      const sp = 1.8 + Math.random() * 5.2;
+      const c = Math.random() < 0.16 ? "#ffffff" : (Math.random() < 0.25 ? fwColors[Math.floor(Math.random() * fwColors.length)] : baseCol);
       sparks.push({
         x: x, y: y,
+        px: x, py: y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
         alpha: 1,
-        decay: 0.012 + Math.random() * 0.016,
-        size: 1.6 + Math.random() * 2.2,
+        decay: 0.009 + Math.random() * 0.012,
+        size: 1.5 + Math.random() * 2.2,
         col: c,
-        grav: 0.055 + Math.random() * 0.025
+        grav: 0.075 + Math.random() * 0.035
       });
     }
   }
 
   function launchRocket(){
-    const tx = W * (0.1 + Math.random() * 0.8);
-    const ty = H * (0.12 + Math.random() * 0.34);
+    const tx = W * (0.08 + Math.random() * 0.84);
+    const ty = H * (0.1 + Math.random() * 0.42);
     rockets.push({
-      x: tx + (Math.random() - 0.5) * 80,
+      x: tx + (Math.random() - 0.5) * 90,
       y: H + 8,
-      vx: (tx - (tx + (Math.random() - 0.5) * 40)) * 0.012,
-      vy: -(9.5 + Math.random() * 4.2),
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -(9.5 + Math.random() * 4.5),
       ty: ty,
       col: fwColors[Math.floor(Math.random() * fwColors.length)]
     });
   }
 
-  function emitAnar(cx){
-    const perFrame = W < 560 ? 3 : 4;
-    for (let i = 0; i < perFrame; i++) {
-      const spread = (Math.random() - 0.5) * 0.42;
-      const speed = 5.5 + Math.random() * (W < 560 ? 6.2 : 8.5);
-      const r = Math.random();
-      const col = r < 0.35 ? "#ffffff" : (r < 0.72 ? "#fde047" : (r < 0.9 ? "#fb923c" : "#f97316"));
-      anarSparks.push({
-        x: cx + (Math.random() - 0.5) * 8,
-        y: H - 2,
-        vx: Math.sin(spread) * speed,
-        vy: -Math.cos(spread) * speed,
-        alpha: 1,
-        decay: 0.016 + Math.random() * 0.02,
-        size: 1.3 + Math.random() * 2.1,
-        col: col
-      });
-    }
-  }
-
-  // Opening festive bursts right away
-  spawnBurst(W * 0.25, H * 0.26, "#fbbf24", 36);
-  spawnBurst(W * 0.75, H * 0.22, "#ef4444", 36);
-  spawnBurst(W * 0.5, H * 0.18, "#22d3ee", 32);
+  // Opening cracker bursts
+  spawnBurst(W * 0.22, H * 0.25, "#ef4444", 38);
+  spawnBurst(W * 0.78, H * 0.22, "#3b82f6", 38);
+  spawnBurst(W * 0.5, H * 0.18, "#facc15", 36);
+  spawnBurst(W * 0.35, H * 0.35, "#22c55e", 32);
+  spawnBurst(W * 0.65, H * 0.32, "#ec4899", 32);
 
   let tick = 0;
   function frame(){
-    if (!ny27Running) return;
     tick++;
-    ctx.fillStyle = "rgba(6, 7, 20, 0.22)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
     ctx.fillRect(0, 0, W, H);
 
-    // Launch sky rockets & crackers periodically
-    if (tick % 32 === 0) launchRocket();
-    if (tick % 58 === 0) {
-      const cx = W * (0.14 + Math.random() * 0.72);
-      const cy = H * (0.12 + Math.random() * 0.42);
-      spawnBurst(cx, cy, fwColors[Math.floor(Math.random() * fwColors.length)], W < 560 ? 28 : 42);
+    if (tick % 28 === 0) launchRocket();
+    if (tick % 46 === 0) {
+      const cx = W * (0.12 + Math.random() * 0.76);
+      const cy = H * (0.1 + Math.random() * 0.45);
+      spawnBurst(cx, cy, fwColors[Math.floor(Math.random() * fwColors.length)], W < 560 ? 30 : 46);
     }
 
-    // Rockets rising
     for (let i = rockets.length - 1; i >= 0; i--) {
       const rk = rockets[i];
       rk.x += rk.vx;
       rk.y += rk.vy;
-      rk.vy += 0.08;
+      rk.vy += 0.085;
       ctx.beginPath();
-      ctx.arc(rk.x, rk.y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#fef08a";
+      ctx.arc(rk.x, rk.y, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = "#fde047";
       ctx.fill();
-      if (rk.y <= rk.ty || rk.vy >= -0.8) {
-        spawnBurst(rk.x, rk.y, rk.col, W < 560 ? 32 : 48);
+      if (rk.y <= rk.ty || rk.vy >= -0.6) {
+        spawnBurst(rk.x, rk.y, rk.col, W < 560 ? 34 : 52);
         rockets.splice(i, 1);
       }
     }
 
-    // Anar fountains (left & right corners)
-    const leftAnarX = W < 560 ? W * 0.12 : W * 0.14;
-    const rightAnarX = W < 560 ? W * 0.88 : W * 0.86;
-    emitAnar(leftAnarX);
-    emitAnar(rightAnarX);
-
-    for (let i = anarSparks.length - 1; i >= 0; i--) {
-      const p = anarSparks[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.18;
-      p.vx *= 0.992;
-      p.alpha -= p.decay;
-      if (p.alpha <= 0 || p.y > H + 10) { anarSparks.splice(i, 1); continue; }
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.col;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Firework & cracker sparks
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
+      s.px = s.x;
+      s.py = s.y;
       s.x += s.vx;
       s.y += s.vy;
       s.vx *= 0.975;
       s.vy = s.vy * 0.975 + s.grav;
       s.alpha -= s.decay;
-      if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+      if (s.alpha <= 0 || s.y > H + 20) { sparks.splice(i, 1); continue; }
       ctx.globalAlpha = s.alpha;
+      ctx.strokeStyle = s.col;
+      ctx.lineWidth = s.size;
+      ctx.beginPath();
+      ctx.moveTo(s.px, s.py);
+      ctx.lineTo(s.x, s.y);
+      ctx.stroke();
       ctx.fillStyle = s.col;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.size * 0.65, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Falling confetti
-    ctx.globalAlpha = 0.92;
-    for (let i = 0; i < confetti.length; i++) {
-      const c = confetti[i];
-      c.sway += 0.04;
-      c.x += c.vx + Math.sin(c.sway) * 0.7;
-      c.y += c.vy;
-      c.ang += c.spin;
-      if (c.y > H + 12) { c.y = -12; c.x = Math.random() * W; }
-      if (c.x < -12) c.x = W + 12;
-      if (c.x > W + 12) c.x = -12;
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.rotate(c.ang);
-      ctx.fillStyle = c.col;
-      ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-      ctx.restore();
-    }
     ctx.globalAlpha = 1;
-    ny27Raf = requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
-  ny27Raf = requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 }
 /* Theme: Dark / Light Mode */
 function applyTheme(t){
@@ -2359,7 +2284,7 @@ function startNewYearCountdown(){
     if (hEl) hEl.textContent = pad(h);
     if (mEl) mEl.textContent = pad(m);
     if (sEl) sEl.textContent = pad(s);
-    head.textContent = d > 0 ? (d + (d === 1 ? " Day Left!" : " Days Left!")) : "Tonight at 12 AM!";
+    head.textContent = d > 0 ? ("Jan 1, 2027 • " + d + (d === 1 ? " Day Left!" : " Days Left!")) : "Jan 1, 2027 • Tonight at 12 AM!";
   }
   tick();
   setInterval(tick, 1000);
@@ -2729,7 +2654,7 @@ function claimWheelOffer(){
 
 initTheme();
 startNewYearCountdown();
-startNy2027();
+startNy2027Fireworks();
 
 initData();
 loadPublicReviews();
